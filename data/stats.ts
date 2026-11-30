@@ -21,8 +21,12 @@ export interface PolicySource { id: string; org: string; date: string; title: st
 
 export const POLICY: PolicySource[] = [
   { id: 'P1', org: '법무법인(유한) 태평양', date: '2026-11-16', title: '「사용후배터리법」 시행을 앞둔 하위법령 쟁점과 우리 기업의 대응 과제 (BKL Legal Update)', url: 'https://www.bkl.co.kr/law/insight/newsletter/6861', kind: '법률 해설' },
-  { id: 'P2', org: '산업통상부', date: '2026-05-21', title: '사용후 배터리 안전 관리체계 도입으로 배터리 순환 생태계 구축 (보도자료)', url: 'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171852/view', kind: '정부 발표' },
   { id: 'P3', org: 'EUR-Lex', date: '2023', title: 'Summary: Sustainability rules for batteries and waste batteries — Regulation (EU) 2023/1542', url: 'https://eur-lex.europa.eu/EN/legal-content/summary/sustainability-rules-for-batteries-and-waste-batteries.html', kind: 'EU 규정 요약' },
+];
+
+/* 링크가 열리지 않아 뺀 정책 자료 (2026-11-30 확인). 같은 내용은 P1 에 인용돼 있어 숫자의 출처는 유지됨 */
+export const POLICY_SET_ASIDE: (PolicySource & { reason: string })[] = [
+  { id: 'P2', org: '산업통상부', date: '2026-05-21', title: '사용후 배터리 안전 관리체계 도입으로 배터리 순환 생태계 구축 (보도자료)', url: 'https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/171852/view', kind: '정부 발표', reason: '주소가 열리지 않음 (자동 접속 차단 또는 주소 변경 가능성). 원문 위치를 다시 찾으면 복구' },
 ];
 
 export interface Stat {
@@ -37,9 +41,9 @@ export interface Stat {
 }
 
 export const STATS: Stat[] = [
-  { key: 'waste-2030', value: '107,500개', label: '2030년 국내 사용후 배터리 배출 전망', tier: 'policy', policy: ['P1', 'P2'], note: '2023년 실적은 약 2,355개 (정부 추정치)' },
-  { key: 'waste-2023', value: '2,355개', label: '2023년 국내 사용후 배터리 배출 실적', tier: 'policy', policy: ['P1', 'P2'] },
-  { key: 'law-2027', value: '2027.5.27', label: '「사용후 배터리의 관리 및 산업육성에 관한 법률」 시행일', tier: 'policy', policy: ['P1', 'P2'], note: '떼기 전 성능평가 · 안전검사 의무' },
+  { key: 'waste-2030', value: '107,500개', label: '2030년 국내 사용후 배터리 배출 전망', tier: 'policy', policy: ['P1'], note: '2023년 실적은 약 2,355개. 정부 추정치를 법률 해설(P1)에서 재인용' },
+  { key: 'waste-2023', value: '2,355개', label: '2023년 국내 사용후 배터리 배출 실적', tier: 'policy', policy: ['P1'] },
+  { key: 'law-2027', value: '2027.5.27', label: '「사용후 배터리의 관리 및 산업육성에 관한 법률」 시행일', tier: 'policy', policy: ['P1'], note: '떼기 전 성능평가 · 안전검사 의무' },
   { key: 'eu-li-2027', value: '리튬 50%', label: 'EU 폐배터리 리튬 회수 목표 (2027년 말)', tier: 'policy', policy: ['P3'], note: '2031년 말 80%' },
   { key: 'topics', value: '14', label: '연구 주제', tier: 'author' },
   { key: 'hydro-95', value: '95%+', label: '습식 공정 금속 회수율', tier: 'company', todo: '기존 사이트에 "기업 자체 발표"로만 적혀 있고 어느 기업 발표인지 출처가 없음 → 5단계에서 기업 발표 원문 확인' },

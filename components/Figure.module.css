@@ -1,0 +1,7 @@
+.fig { margin: 28px 0; }
+.wide { margin-left: calc(-1 * min(4vw, 40px)); margin-right: calc(-1 * min(4vw, 40px)); }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: clamp(12px, 2vw, 24px); overflow: hidden; }
+.frame :global(svg) { display: block; width: 100%; height: auto; }
+.cap { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-top: 10px; font-size: 14px; color: var(--mute); }
+.cap b { color: var(--ink); font-weight: 700; }
+.concept { font-size: 12px; font-weight: 600; color: var(--tier-author); border: 1px dashed currentColor; border-radius: 4px; padding: 1px 6px; }

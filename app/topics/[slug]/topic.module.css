@@ -1,14 +1,4 @@
 .toprow { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
-.mini { display: flex; gap: 6px; }
-.mini a { font: 600 14px var(--font-mono); color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; min-height: 36px; display: inline-flex; align-items: center; }
-.mini a:hover { border-color: var(--ink); }
 .eyebrow { margin-top: 28px; font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .eyebrow .mono { color: var(--c); font-size: 17px; }
 .en { color: var(--mute); font: 500 13px var(--font-mono); letter-spacing: 0.04em; }
-.prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 8px; }
-.pn { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
-.pn:hover { border-color: var(--ink); }
-.pn small { color: var(--mute); font-size: 13px; }
-.pn .mono { color: var(--c); }
-.right { text-align: right; }
-@media (max-width: 520px) { .prevnext { grid-template-columns: 1fr; } .right { text-align: left; } }

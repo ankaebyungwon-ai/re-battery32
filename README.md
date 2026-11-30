@@ -3,7 +3,7 @@
 폐배터리 활용방안을 **처리 경로 · 지원 기술 · 평가 · 설계**의 14개 주제로 정리한 학생 연구 사이트입니다.
 모든 수치에 출처(DOI · PMID · KCI)를 답니다.
 
-> 지금은 **2단계(데이터)** 까지 끝난 상태입니다. 점선 상자는 다음 단계에서 채울 자리입니다.
+> 지금은 **3단계(공통 부품)** 까지 끝난 상태입니다. 부품은 `/_dev` 에서 모아 볼 수 있습니다(배포 전 삭제). 점선 상자는 다음 단계에서 채울 자리입니다.
 
 ## 실행
 
@@ -29,7 +29,15 @@ app/
   lab/virtual-esp32/      LAB 02 가상 ESP32 실험대
   references/             참고문헌
   not-found.tsx           404
-components/               Header, TopicIndex, Footer, Breadcrumb, Logo, Pending
+components/
+  Header · TopicIndex · Footer · Logo   공통 틀
+  Breadcrumb · PrevNext                  위치 · 이전/다음 주제
+  Cite · RefList                         인용 번호 [n] → 근거 목록 #ref-n
+  StatCard · EvidenceTag(TierLegend)     숫자 카드 · 근거 등급 4종
+  Figure                                 그림 번호 · 캡션 · 개념 그림 표시
+  Stepper                                공정 지도 (탭 · 화살표 키 · 공정 재생 · 동작 줄이기)
+  Pending                                다음 단계에서 채울 자리
+app/%5Fdev/               /_dev 부품 모음 (배포 전 삭제)
 data/
   site.ts                 이름 · 표어 · 메뉴 7개
   topics.ts               네 묶음과 14개 주제 (번호 · slug는 바꾸지 않음)
@@ -62,8 +70,8 @@ styles/tokens.css         색 · 글자 · 간격 토큰 (여기 한 곳에만)
 | --- | --- | --- |
 | 0 | 자료 확인 | 완료 |
 | 1 | 뼈대: 프로젝트 · 토큰 · 헤더 · 주제 목록 · 푸터 · 빈 페이지 · 404 | 완료 |
-| 2 | 데이터: 참고문헌 126편(기존 105 + 추가 21, 전부 식별자 확인) · 숫자 · 출처 검사 | 완료 |
-| 3 | 공통 부품: 인용 · 그림 · 숫자 카드 · 근거 등급 · 스테퍼 | |
+| 2 | 데이터: 참고문헌 124편(기존 103 + 추가 21) · 링크가 안 열리는 2편은 따로 · 숫자 · 출처 검사 | 완료 |
+| 3 | 공통 부품: Cite · RefList · Figure · StatCard · EvidenceTag · Stepper · PrevNext · Breadcrumb | 완료 |
 | 4 | 홈 | |
 | 5 | 주제 상세 (02 재사용 먼저) | |
 | 6 | 해부도 | |

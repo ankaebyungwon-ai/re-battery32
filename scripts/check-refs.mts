@@ -14,7 +14,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { REFERENCES, REF_CATEGORIES } from '../data/references.ts';
+import { REFERENCES, REF_CATEGORIES, SET_ASIDE } from '../data/references.ts';
 import { STATS, POLICY } from '../data/stats.ts';
 import { TOPICS } from '../data/topics.ts';
 
@@ -78,13 +78,17 @@ for (const dir of ['app', 'content', 'components']) {
   }
 }
 
+// 7. 따로 뺀 문헌이 본 목록에 다시 들어오지 않았는가
+const mainDois = new Set(REFERENCES.map((r) => r.doi?.toLowerCase()).filter(Boolean));
+for (const x of SET_ASIDE) if (x.doi && mainDois.has(x.doi.toLowerCase())) fail(`따로 뺀 문헌(기존 ${x.oldId})이 본 목록에도 있음`);
+
 // 6. 이어 읽기
 const slugs = new Set(TOPICS.map((t) => t.slug));
 for (const t of TOPICS) for (const r of t.related) if (!slugs.has(r)) fail(`주제 ${t.no}: 이어 읽기에 없는 주제 ${r}`);
 
 // 결과
 const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');
-console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳`);
+console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 따로 뺀 문헌 ${SET_ASIDE.length}편, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳`);
 if (warns.length) {
   console.log(`\n출처 확인이 남은 숫자 ${warns.length}개 (TODO):`);
   warns.forEach((w) => console.log('  - ' + w));

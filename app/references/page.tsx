@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Breadcrumb from '@/components/Breadcrumb';
 import Pending from '@/components/Pending';
-import { REFERENCES, REF_CATEGORIES } from '@/data/references';
+import { REFERENCES, REF_CATEGORIES, SET_ASIDE } from '@/data/references';
+import { POLICY_SET_ASIDE } from '@/data/stats';
 
 export const metadata: Metadata = { title: '참고문헌', description: 'DOI · PMID · KCI로 하나씩 확인한 참고문헌 목록.' };
 
@@ -17,6 +18,21 @@ export default function References() {
         <p className="lead">{REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}편`).join(' · ')}</p>
         <div className="kicker"><Pending step={8}>분류별 목록 · 식별자 링크 · 인용한 주제 · 정책 자료 표 · 검증 방법과 한계</Pending></div>
       </div></div>
+      <section className="section" aria-labelledby="h-aside"><div className="wrap">
+        <h2 id="h-aside">링크가 열리지 않아 따로 뺀 자료</h2>
+        <p className="lead">2026년 11월 30일에 주소를 열어 봤을 때 열리지 않은 자료입니다. 본문에서는 인용하지 않고, 대신 열리는 곳이 있으면 함께 적었습니다.</p>
+        <ul className="kicker">
+          {SET_ASIDE.map((x) => (
+            <li key={x.oldId}>
+              <b>{x.title}</b> — {x.authors} · {x.venue} ({x.year})<br />
+              <small>{x.reason}{x.alt && <> · <a href={x.alt} target="_blank" rel="noopener">{x.altLabel}</a></>}</small>
+            </li>
+          ))}
+          {POLICY_SET_ASIDE.map((p) => (
+            <li key={p.id}><b>{p.org} ({p.date}) {p.title}</b><br /><small>{p.reason}</small></li>
+          ))}
+        </ul>
+      </div></section>
     </>
   );
 }

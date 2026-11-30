@@ -29,20 +29,19 @@ FIX = {
   4:  {'t': 'Critical Pathways for Transforming the Energy Future: A Review of Innovations and Challenges in Spent Lithium Battery Recycling Technologies'},
   5:  {'t': 'Stepwise recycling of valuable metals from Ni-rich cathode material of spent lithium-ion batteries'},
   7:  {'t': 'Recycling of spent lithium-ion batteries for a sustainable future: recent advancements'},
-  8:  {'t': 'Direct recycling of end-of-life lithium-ion batteries cathode active materials by hydrothermal route'},
   9:  {'t': 'Maximizing Lithium Recovery in Direct Recycling: Relithiation of Layered Oxide Cathodes Using Residual Lithium'},
   10: {'t': 'Recovery of valuable metals from spent lithium-ion batteries using microbial agents for bioleaching: a review'},
   11: {'t': 'Improvement of Li and Mn bioleaching from spent lithium-ion batteries, using step-wise addition of biogenic sulfuric acid by Acidithiobacillus thiooxidans'},
   12: {'t': 'Metal recovery from spent lithium-ion batteries via two-step bioleaching using adapted chemolithotrophs from an acidic mine pit lake'},
   13: {'t': 'Recycling of spent lithium iron phosphate batteries–a review of processes, economics, and carbon footprint'},
   18: {'t': 'Unraveling Redox Mediator-Assisted Chemical Relithiation Mechanism for Direct Recycling of Spent Ni-Rich Layered Cathode Materials', 'v': 'Advanced Science 12: 2417094'},
-  19: {'v': 'Advanced Science 13: e75879'},
+  19: {'v': 'Advanced Science 13(52): e75879'},
   21: {'t': 'Toward closed-loop hydrometallurgy: a critical review of wastewater reuse strategies for end-of-life LiFePO₄ battery recycling'},
   22: {'t': 'Hydrometallurgical Recycling of Black Mass of Spent Lithium-Ion Batteries Using Methanesulfonic Acid: Leaching, Kinetic Studies, and Potential for Total Recovery of Valuable Components', 'v': 'Journal of Sustainable Metallurgy 11: 1187–1201'},
   28: {'t': 'Mechanochemical Ball Milling Achieves Green and Ultrahighly Efficient Recycling of Lithium-Ion Batteries'},
   32: {'t': 'Toward Sustainable Li-Ion Battery Recycling: Green Metal–Organic Framework as a Molecular Sieve for the Selective Separation of Cobalt and Nickel'},
   33: {'t': 'Membranes Based on Metal–Organic Framework Nanostructures for Recovering Nickel, Cobalt, and Manganese Ions from Spent Lithium-Ion Batteries', 'v': 'ACS Applied Nano Materials 9: 424–436'},
-  34: {'t': 'Redox-Ligand-Coupled Chemical Reprogramming of Battery Waste Into Metal–Organic Electrodes for Closed-Loop Energy Storage', 'v': 'Advanced Materials 38'},
+  34: {'t': 'Redox-Ligand-Coupled Chemical Reprogramming of Battery Waste Into Metal–Organic Electrodes for Closed-Loop Energy Storage', 'v': 'Advanced Materials 38(57): e74588'},
   35: {'t': 'The Lithium-Ion Battery Recycling Trilemma: Bridging the Gap Between Material Science, Economic Reality, and Regulatory Policy'},
   53: {'t': 'Review—“Knees” in Lithium-Ion Battery Aging Trajectories'},
   105: {'t': '전기차 폐배터리 진단/해체 기술 동향 및 향후 친환경적 개발 전략'},
@@ -61,12 +60,19 @@ FIX = {
   60: {'v': 'Advanced Materials 36: 2402024'},
   61: {'v': 'Journal of Hazardous Materials 496: 139545'},
   80: {'kci': 'ART003285211'},
+  8:  {'t': 'Direct recycling of end-of-life lithium-ion batteries cathode active materials by hydrothermal route', 'v': 'Scientific Reports 16: 11594'},
 }
 
 # 검증 결과 (출처별)
 CHECKS = {
   'crossref': 100, 'doiHandle': ['10.22680/kasa2025.17.4.092', '10.5762/KAIS.2018.19.9.326'],
   'pmidPairs': 34, 'kci': 13, 'arxiv': 1, 'added': len(add),
+}
+
+# 링크 확인 (2026-11-30): DOI가 가리키는 주소가 열리지 않는 문헌 → 본 목록에서 빼서 따로 보관
+UNREACHABLE = {
+  80: {'reason': 'DOI가 옛 KoreaScience 주소(koreascience.or.kr)로 연결되는데 502 오류로 열리지 않음', 'alt': 'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003285211', 'altLabel': 'KCI 논문 페이지 (열림)'},
+  95: {'reason': 'DOI가 옛 KoreaScience 주소(koreascience.or.kr)로 연결되는데 502 오류로 열리지 않음', 'alt': 'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002385746', 'altLabel': 'KCI 논문 페이지 (열림)'},
 }
 
 CAT_ORDER = ['intl', 'dom', 'reuse', 'emerg']
@@ -84,6 +90,9 @@ for r in src:
 for r in add:
     r = dict(r); r['o'] = None; r['_fix'] = {}; r['added'] = '2026-11'
     rows.append(r)
+
+set_aside = [r for r in rows if r['o'] in UNREACHABLE]
+rows = [r for r in rows if r['o'] not in UNREACHABLE]
 
 # ── 2. 순서: 분류 → 연도 최신순 → 제목 가나다/ABC 순, 번호 새로 매김 ──
 rows.sort(key=lambda r: (CAT_ORDER.index(r['c']), -r['y'], r['t'].lower()))
@@ -149,10 +158,16 @@ export const REFERENCES: Reference[] = [
 {chr(10).join(lines)}
 ];
 
+/* 링크가 열리지 않아 본 목록에서 뺀 문헌 (인용하지 않음, 참고문헌 페이지 아래에 따로 표시) */
+export interface SetAside {{ oldId: number; title: string; authors: string; venue: string; year: number; doi?: string; kci?: string; reason: string; alt?: string; altLabel?: string; checkedOn: string }}
+export const SET_ASIDE: SetAside[] = __SET_ASIDE__;
+
 export const refById = (id: number) => REFERENCES.find((r) => r.id === id);
 export const refsForTopic = (no: string) => REFERENCES.filter((r) => r.topics.includes(no));
 export const doiUrl = (doi: string) => `https://doi.org/${{doi}}`;
 '''
+sa = [dict(oldId=r['o'], title=r['t'], authors=r['a'], venue=r['v'], year=r['y'], doi=r.get('doi'), kci=r.get('kci'), checkedOn='2026-11-30', **UNREACHABLE[r['o']]) for r in set_aside]
+ts = ts.replace('__SET_ASIDE__', json.dumps(sa, ensure_ascii=False, indent=2))
 (ROOT / 'data' / 'references.ts').write_text(ts, encoding='utf-8')
 
 # ── 4. 검증 기록 문서 ─────────────────────────────────────────────────
@@ -163,7 +178,7 @@ md = [
   '',
   f'- 실행일: 2026-11-30',
   f'- 기존 사이트 문헌: **105편** (해외 40 · 국내 25 · 재사용·재제조 25 · 이론적 대안 15)',
-  f'- 새로 추가: **{len(add)}편** → 전체 **{len(rows)}편** (' + ' · '.join(f"{CAT_KO[c]} {cnt[c]}" for c in CAT_ORDER) + ')',
+  f'- 새로 추가: **{len(add)}편**, 링크가 열리지 않아 따로 뺀 문헌: **{len(set_aside)}편** → 본 목록 **{len(rows)}편** (' + ' · '.join(f"{CAT_KO[c]} {cnt[c]}" for c in CAT_ORDER) + ')',
   '',
   '## 확인 방법과 결과',
   '',
@@ -191,6 +206,19 @@ for r in rows:
         a = (a or '—'); a = a if len(a) < 60 else a[:57] + '…'
         b2 = b if len(b) < 70 else b[:67] + '…'
         md.append(f"| {r['id']} | {r['o']} | {labels[k]} | {a} | {b2} |")
+md += ['', '## 링크 확인 (2026-11-30)', '',
+  '독자가 누르는 주소가 실제로 열리는지 브라우저 엔진으로 확인했습니다.', '',
+  '| 대상 | 개수 | 결과 |', '| --- | --- | --- |',
+  '| 국내 학술지 DOI (j-kirr · kseeg · jksmer · earticle · kswm · e-lca · DBpia · 수소학회) | 18 | 16개 열림, **2개 안 열림** (옛 KoreaScience 주소, 502) |',
+  '| 형식이 특이한 2026년 DOI (Wiley 신형 번호 2, Nature 2026, Cell 계열 1) | 4 | 4개 모두 열림 |',
+  '| 대형 출판사 표본 (MDPI) | 1 | 열림 |',
+  '| arXiv · KCI 페이지 | 2 | 모두 열림 |',
+  '| 정책 자료 (BKL · 산업통상부 · EUR-Lex) | 3 | 2개 열림, **산업통상부 보도자료 안 열림** |', '',
+  '대형 출판사(Elsevier · RSC · Springer · ACS · Frontiers · PNAS · IOP · SAGE · IEEE · ECS)는 DOI 등록(Crossref)까지 확인했고, 착지 페이지는 표본만 열어 봤습니다.', '',
+  '### 따로 뺀 문헌', '', '| 기존 번호 | 제목 | 이유 | 대신 열리는 곳 |', '| --- | --- | --- | --- |']
+for r in set_aside:
+    u = UNREACHABLE[r['o']]
+    md.append(f"| {r['o']} | {r['t']} | {u['reason']} | [{u['altLabel']}]({u['alt']}) |")
 md += ['', '## 새로 추가한 문헌', '', '| 새 번호 | 분류 | 연도 | 제목 | 주제 | DOI |', '| --- | --- | --- | --- | --- | --- |']
 for r in rows:
     if r['added']:
