@@ -43,7 +43,7 @@ export default function Topics() {
       <section className="section" aria-labelledby="h-depth">
         <div className="wrap">
           <h2 id="h-depth">조사의 깊이</h2>
-          <div style={{ marginTop: 16 }}><Pending step={5}>주제별 조사 깊이 표 (심층 분석 · 개괄 · 병목으로 다룸 · 확장 후보)</Pending></div>
+          <div className="kicker"><Pending step={5}>주제별 조사 깊이 표 (심층 분석 · 개괄 · 병목으로 다룸 · 확장 후보)</Pending></div>
         </div>
       </section>
     </>

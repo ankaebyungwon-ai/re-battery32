@@ -1,0 +1,98 @@
+/*
+ * check-refs.ts — 빌드 전에 도는 출처 검사 (npm run build 가 먼저 실행)
+ *
+ * 하나라도 틀리면 빌드를 멈춘다:
+ *  1. 문헌 번호가 1부터 빈틈 · 중복 없이 이어지는가
+ *  2. DOI 가 '10.' 으로 시작하고 중복이 없는가, 식별자가 하나도 없는 문헌은 없는가
+ *  3. 문헌의 주제 번호가 01–14 안에 있는가, 모든 주제에 문헌이 1편 이상 있는가
+ *  4. 숫자(stats)의 출처 번호 · 정책 자료가 실제로 있는가, 출처도 '조사자 판단'도 아닌 숫자는 없는가
+ *  5. 본문(app · content · components)에 쓴 인용 <Cite id={n}> / <Cite ids={[…]}> 가 목록에 있는가
+ *  6. 주제 데이터: 이어 읽기 slug 가 실제 주제인가
+ * 경고로만 알리는 것: 출처 확인이 남은 숫자(todo). STRICT=1 이면 이것도 빌드를 멈춘다 (배포 직전).
+ *
+ * 실행: node scripts/check-refs.mts   (Node 22.18+ 는 TypeScript 를 그대로 실행)
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { REFERENCES, REF_CATEGORIES } from '../data/references.ts';
+import { STATS, POLICY } from '../data/stats.ts';
+import { TOPICS } from '../data/topics.ts';
+
+const errors: string[] = [];
+const warns: string[] = [];
+const fail = (m: string) => errors.push(m);
+
+// 1. 번호
+REFERENCES.forEach((r, i) => { if (r.id !== i + 1) fail(`문헌 번호가 이어지지 않음: ${i + 1}번 자리에 ${r.id}`); });
+
+// 2. 식별자
+const seen = new Map<string, number>();
+for (const r of REFERENCES) {
+  if (!r.doi && !r.pmid && !r.kci && !r.arxiv) fail(`[${r.id}] 식별자(DOI · PMID · KCI · arXiv)가 하나도 없음`);
+  if (r.doi) {
+    if (!r.doi.startsWith('10.')) fail(`[${r.id}] DOI 형식 오류: ${r.doi}`);
+    const k = r.doi.toLowerCase();
+    if (seen.has(k)) fail(`[${r.id}] DOI 중복 — [${seen.get(k)}]와 같음`);
+    seen.set(k, r.id);
+  }
+  if (!REF_CATEGORIES.some((c) => c.key === r.category)) fail(`[${r.id}] 알 수 없는 분류: ${r.category}`);
+}
+
+// 3. 주제
+const nos = new Set(TOPICS.map((t) => t.no));
+for (const r of REFERENCES) for (const t of r.topics) if (!nos.has(t)) fail(`[${r.id}] 없는 주제 번호: ${t}`);
+for (const t of TOPICS) if (!REFERENCES.some((r) => r.topics.includes(t.no))) fail(`주제 ${t.no} ${t.title}: 인용 문헌이 0편`);
+
+// 4. 숫자
+const ids = new Set(REFERENCES.map((r) => r.id));
+const pids = new Set(POLICY.map((p) => p.id));
+for (const s of STATS) {
+  for (const n of s.refs ?? []) if (!ids.has(n)) fail(`숫자 "${s.value}": 없는 문헌 번호 [${n}]`);
+  for (const p of s.policy ?? []) if (!pids.has(p)) fail(`숫자 "${s.value}": 없는 정책 자료 ${p}`);
+  const sourced = (s.refs?.length ?? 0) + (s.policy?.length ?? 0) > 0;
+  if (!sourced && s.tier !== 'author' && !s.todo) fail(`숫자 "${s.value}": 출처도 '조사자 판단'도 아님`);
+  if (s.todo) warns.push(`숫자 "${s.value}" (${s.label}) — ${s.todo}`);
+}
+
+// 5. 본문 인용
+function* files(dir: string): Generator<string> {
+  let list: string[] = [];
+  try { list = readdirSync(dir); } catch { return; }
+  for (const f of list) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) yield* files(p);
+    else if (/\.(tsx|ts|mdx)$/.test(f)) yield p;
+  }
+}
+const CITE = /<Cite\s+ids?=\{\s*\[?([\d,\s]+)\]?\s*\}/g;
+let citeCount = 0;
+for (const dir of ['app', 'content', 'components']) {
+  for (const f of files(dir)) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(CITE)) {
+      for (const n of m[1].split(',').map((x) => Number(x.trim())).filter(Boolean)) {
+        citeCount++;
+        if (!ids.has(n)) fail(`${f}: 없는 문헌 번호 [${n}]를 인용`);
+      }
+    }
+  }
+}
+
+// 6. 이어 읽기
+const slugs = new Set(TOPICS.map((t) => t.slug));
+for (const t of TOPICS) for (const r of t.related) if (!slugs.has(r)) fail(`주제 ${t.no}: 이어 읽기에 없는 주제 ${r}`);
+
+// 결과
+const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');
+console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳`);
+if (warns.length) {
+  console.log(`\n출처 확인이 남은 숫자 ${warns.length}개 (TODO):`);
+  warns.forEach((w) => console.log('  - ' + w));
+}
+if (process.env.STRICT === '1' && warns.length) fail(`STRICT: 출처 확인이 남은 숫자 ${warns.length}개`);
+if (errors.length) {
+  console.error(`\n✗ ${errors.length}건 실패 — 빌드를 멈춥니다`);
+  errors.forEach((e) => console.error('  - ' + e));
+  process.exit(1);
+}
+console.log('\n✓ 통과');

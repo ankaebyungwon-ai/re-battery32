@@ -9,7 +9,7 @@ export default function VirtualEsp32() {
     <>
       <div className="pagehead"><div className="wrap">
         <Breadcrumb items={[{ label: '실험실', href: '/lab' }, { label: '가상 ESP32 실험대' }]} />
-        <p className="label" style={{ marginTop: 20 }}>LAB 02 · 모의실험</p>
+        <p className="label kicker">LAB 02 · 모의실험</p>
         <h1>가상 ESP32 실험대</h1>
       </div></div>
       <div className="section"><div className="wrap">

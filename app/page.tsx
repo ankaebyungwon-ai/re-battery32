@@ -22,7 +22,7 @@ export default function Home() {
           <p className="label">폐배터리 활용방안 · 학생 연구</p>
           <h1>버려진 배터리를 다시 자원으로</h1>
           <p className="lead">재제조부터 분해를 고려한 설계까지, 다 쓴 배터리가 갈 수 있는 열네 가지 길을 정리합니다.</p>
-          <p style={{ marginTop: 20 }}><Link href="/topics">14개 주제 한눈에 →</Link></p>
+          <p className="kicker"><Link href="/topics">14개 주제 한눈에 →</Link></p>
         </div>
       </section>
       {SECTIONS.map((s) => (

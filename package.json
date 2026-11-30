@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:refs": "node scripts/check-refs.mts",
+    "prebuild": "node scripts/check-refs.mts",
+    "refs:build": "python3 scripts/refs/build-refs.py"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
