@@ -1,0 +1,48 @@
+.header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.row { display: flex; align-items: center; gap: 16px; min-height: var(--header-h); }
+
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; flex: none; }
+.brand svg { width: 26px; height: 30px; }
+.brand b { display: block; font: 700 18px/1.1 var(--font-sans); letter-spacing: -0.01em; }
+.brand small { display: block; font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.12em; color: var(--mute); }
+
+.topicsBtn, .menuBtn {
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--ink);
+  min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer;
+}
+.topicsBtn:hover, .menuBtn:hover { border-color: var(--ink); }
+.topicsBtn span { font-size: 11px; margin-left: 2px; }
+.menuBtn { display: none; margin-left: auto; min-width: 64px; }
+
+.nav { margin-left: auto; }
+.nav ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 6px;
+  color: var(--ink); text-decoration: none; font-size: 15px;
+}
+.nav a:hover { background: var(--panel); }
+.nav a[aria-current] { font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+
+/* 주제 목록 패널 */
+.panel { display: none; border-top: 1px solid var(--line); background: #fff; max-height: calc(100vh - var(--header-h)); overflow: auto; }
+.panelOpen { display: block; }
+
+@media (max-width: 999px) {
+  .topicsBtn { display: none; }
+  .menuBtn { display: block; }
+  /* 메뉴가 열리면 헤더 줄을 접어 메뉴를 아래 줄에 펼치고, 주제 목록은 그 아래로 */
+  .row { flex-wrap: wrap; }
+  /* 펼친 메뉴가 화면보다 길면 헤더 안에서 스크롤 (상단 고정이라 페이지 스크롤로는 못 내려감) */
+  .headerOpen { max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .headerOpen .panel { max-height: none; overflow: visible; }
+  .nav { display: none; flex-basis: 100%; margin: 0; border-top: 1px solid var(--line); }
+  .nav.open { display: block; }
+  .nav ul { flex-direction: column; padding: 4px 0 8px; }
+  .nav a { width: 100%; min-height: 46px; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0 2px; }
+  .nav a[aria-current] { box-shadow: inset 3px 0 0 var(--ink); padding-left: 12px; }
+}

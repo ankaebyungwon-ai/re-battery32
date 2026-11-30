@@ -1,0 +1,5 @@
+.crumb ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--mute); }
+.crumb li + li::before { content: '›'; margin-right: 4px; color: #9ca3af; }
+.crumb a { color: var(--mute); text-decoration: none; }
+.crumb a:hover { color: var(--ink); text-decoration: underline; }
+.crumb span { color: var(--ink); }

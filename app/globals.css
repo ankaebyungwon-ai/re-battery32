@@ -1,0 +1,53 @@
+/*
+ * globals.css — 기본값과 여러 페이지가 함께 쓰는 짧은 클래스만.
+ * 컴포넌트 고유 스타일은 각 컴포넌트의 *.module.css 에 둔다.
+ */
+@import '../styles/tokens.css';
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--fs-body)/var(--lh-body) var(--font-sans);
+  word-break: keep-all;          /* 한국어가 낱말 중간에서 끊기지 않게 */
+  overflow-wrap: break-word;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--navy); text-underline-offset: 3px; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: var(--fs-h1); font-weight: 700; }
+h2 { font-size: var(--fs-h2); font-weight: 700; }
+h3 { font-size: var(--fs-h3); font-weight: 600; }
+img, svg, video { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--hv); outline-offset: 2px; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.mono { font-family: var(--font-mono); font-feature-settings: 'tnum'; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { font-size: 14px; font-weight: 600; color: var(--mute); letter-spacing: 0.02em; }
+.lead { font-size: 18px; color: var(--ink-2); max-width: 60ch; }
+
+/* 본문 바로가기 */
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 4px; }
+.skip:focus { left: 12px; }
+
+/* 페이지 머리 (하위 페이지 공통) */
+.pagehead { padding: clamp(32px, 5vw, 56px) 0 clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--line); }
+.pagehead h1 { margin-top: 10px; }
+.pagehead .lead { margin-top: 14px; }
+
+.section { padding: var(--section) 0; }
+.section + .section { border-top: 1px solid var(--line); }
+
+/* 다음 단계에서 채울 자리 — 무엇이 들어올지 적어 둔다 */
+.pending { border: 1px dashed #9ca3af; border-radius: var(--radius); padding: 18px 20px; color: var(--mute); font-size: 15px; background: #fafafa; }
+.pending b { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

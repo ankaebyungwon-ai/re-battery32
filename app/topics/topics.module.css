@@ -1,0 +1,10 @@
+.group h2 { margin-top: 4px; }
+.meta { font: 600 13px var(--font-mono); letter-spacing: 0.06em; color: var(--mute); }
+.letter { color: var(--c); }
+.q { margin-top: 6px; color: var(--ink-2); }
+.list { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.list a { display: flex; gap: 16px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 52px; }
+.list a:hover b { text-decoration: underline; }
+.no { color: var(--c); font-weight: 600; font-size: 15px; flex: none; width: 2.2em; }
+.list b { font-size: 17px; }
+.list small { display: block; color: var(--mute); font-size: 14.5px; margin-top: 2px; }
