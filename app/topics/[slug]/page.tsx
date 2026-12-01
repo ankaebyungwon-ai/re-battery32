@@ -1,13 +1,22 @@
 /*
- * 주제 상세 — 14쪽이 같은 틀 (5단계에서 02 재사용부터 채움)
- * 빵부스러기 · 위 이전/다음 · 히어로 · [요약 숫자 3개 · 목차 · 본문 · 근거 · 이어 읽기] · 아래 이전/다음
+ * 주제 상세 — 14쪽이 같은 틀 (프롬프트 2-3)
+ * 빵부스러기 · 위 이전/다음 → 히어로(번호 · 묶음 · 위치 · h1 · 요약 · 도입 · 칩 3개)
+ * → 요약 숫자 3개 + 등급 범례 → [목차 | 본문 섹션 5–6개] → 이 페이지의 근거 → 이어 읽기 → 아래 이전/다음
+ * 글은 content/topics/<slug>.tsx. 아직 없는 주제는 틀의 머리만 보이고 '준비 중' 표시.
  */
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import Pending from '@/components/Pending';
 import PrevNext from '@/components/PrevNext';
+import StatCard from '@/components/StatCard';
+import { TierLegend } from '@/components/EvidenceTag';
+import TopicToc from '@/components/TopicToc';
+import RefList from '@/components/RefList';
 import { TOPICS, groupOf, topicBySlug } from '@/data/topics';
+import { POLICY } from '@/data/stats';
+import { CONTENT } from '@/content/topics';
 import s from './topic.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,29 +28,120 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = topicBySlug((await params).slug);
-  return t ? { title: `${t.no}. ${t.title}`, description: `${t.title} — ${t.tagline}` } : {};
+  if (!t) return {};
+  const c = CONTENT[t.slug];
+  return { title: `${t.no}. ${t.title}`, description: c?.description ?? `${t.title} — ${t.tagline}` };
 }
+
+const ym = (v: string) => `${v.slice(0, 4)}년 ${Number(v.slice(5, 7))}월`;
 
 export default async function TopicPage({ params }: Props) {
   const t = topicBySlug((await params).slug);
   if (!t) notFound();
   const g = groupOf(t.group);
+  const c = CONTENT[t.slug];
+  const related = t.related.map((r) => topicBySlug(r)!).filter(Boolean);
 
   return (
     <article style={{ ['--c' as string]: `var(--grp-${g.id})` }}>
-      <div className="pagehead"><div className="wrap">
+      {/* 히어로 */}
+      <header className="pagehead"><div className="wrap">
         <div className={s.toprow}>
           <Breadcrumb items={[{ label: '주제 한눈에', href: '/topics' }, { label: g.ko, href: `/topics#${g.id}` }, { label: `${t.no} ${t.title}` }]} />
           <PrevNext slug={t.slug} variant="mini" />
         </div>
-        <p className={s.eyebrow}><span className="mono">{t.no}</span> {g.ko} <span className={s.en}>{t.en}</span></p>
+        <p className={s.eyebrow}>
+          <span className="mono">{t.no}</span> {g.ko}
+          {c && <span className={s.pos}>· {c.position}</span>}
+          <span className={s.en}>{t.en}</span>
+        </p>
         <h1>{t.title}</h1>
-        <p className="lead">{t.tagline}</p>
-      </div></div>
+        <p className={s.tagline}>{t.tagline}</p>
+        {c && <div className={s.intro}>{c.intro}</div>}
+        {c && (
+          <ul className={s.chips} aria-label="이 페이지 정보">
+            <li><span>조사 비중</span>{t.depth}</li>
+            <li><span>인용</span>학술 문헌 {c.refs.length}편{c.policy.length > 0 && ` · 정책 자료 ${c.policy.length}건`}</li>
+            <li><span>기준 시점</span>{ym(c.asOf)}</li>
+          </ul>
+        )}
+      </div></header>
 
-      <div className="section"><div className="wrap">
-        <Pending step={5}>요약 숫자 3개와 근거 등급 · 이 페이지 목차 · 본문 5–6섹션(그림 · 표 · 그래프) · 이 페이지의 근거 · 이어 읽기</Pending>
-      </div></div>
+      {!c ? (
+        <div className="section"><div className="wrap">
+          <Pending step={5}>02 재사용 쪽을 승인받은 뒤 같은 틀로 채웁니다.</Pending>
+        </div></div>
+      ) : (
+        <>
+          {/* 요약 — 숫자 세 개와 그 근거 */}
+          <section className={`section ${s.summary}`} aria-labelledby="h-sum"><div className="wrap">
+            <h2 id="h-sum" className={s.sumH}>요약 — 숫자 세 개와 그 근거</h2>
+            <div className={s.stats}>
+              {c.stats.map((st) => (
+                <StatCard key={st.label} value={st.value} label={st.label} tier={st.tier} refs={st.refs} policy={st.policy}>{st.body}</StatCard>
+              ))}
+            </div>
+            <div className={s.legend}><TierLegend /></div>
+          </div></section>
+
+          {/* 목차 | 본문 */}
+          <div className={`wrap ${s.body}`}>
+            <aside className={s.aside}><TopicToc items={[...c.sections.map((x) => ({ id: x.id, title: x.title })), { id: 'evidence', title: '이 페이지의 근거' }]} /></aside>
+            <div className={s.main}>
+              {c.sections.map((sec, i) => (
+                <section key={sec.id} id={sec.id} className={s.sec} aria-labelledby={`h-${sec.id}`}>
+                  <h2 id={`h-${sec.id}`}><span className={s.secN}>{i + 1}</span>{sec.title}</h2>
+                  <div className={s.prose}>{sec.body}</div>
+                </section>
+              ))}
+
+              {/* 이 페이지의 근거 */}
+              <section id="evidence" className={`${s.sec} ${s.evidence}`} aria-labelledby="h-evidence">
+                <h2 id="h-evidence"><span className={s.secN}>※</span>이 페이지의 근거</h2>
+                <p className={s.evNote}>본문의 번호를 누르면 여기로 옵니다. 학술 문헌은 DOI · KCI · arXiv 번호로 실제로 있는지와 서지를 확인했습니다.</p>
+                <h3 className={s.evH}>학술 문헌 {c.refs.length}편</h3>
+                <RefList ids={c.refs} />
+                {c.policy.length > 0 && (
+                  <>
+                    <h3 className={s.evH}>그 밖의 자료</h3>
+                    <ol className={s.pol}>
+                      {c.policy.map((id) => {
+                        const p = POLICY.find((x) => x.id === id)!;
+                        return (
+                          <li key={id} id={`pol-${id}`}>
+                            <span className={s.polId}>[{id}]</span>
+                            <div>
+                              <p className={s.polT}>{p.title}</p>
+                              <p className={s.polM}>{p.org} · {p.kind} · {p.date} · <a href={p.url} target="_blank" rel="noopener">원문 열기<span className="vh"> (새 창)</span></a></p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </>
+                )}
+                <p className={s.evAll}>전체 목록은 <Link href="/references">참고문헌</Link> 페이지에 있습니다.</p>
+              </section>
+            </div>
+          </div>
+
+          {/* 이어 읽기 */}
+          <section className="section" aria-labelledby="h-rel"><div className="wrap">
+            <h2 id="h-rel" className={s.relH}>→ 이어 읽기</h2>
+            <ul className={s.rel}>
+              {related.map((r) => (
+                <li key={r.slug} style={{ ['--c' as string]: `var(--grp-${r.group})` }}>
+                  <Link href={`/topics/${r.slug}`}>
+                    <span className={s.relNo}>{r.no}</span>
+                    <span className={s.relT}>{r.title}</span>
+                    <span className={s.relTag}>{r.tagline}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div></section>
+        </>
+      )}
 
       <div className="wrap"><PrevNext slug={t.slug} /></div>
     </article>

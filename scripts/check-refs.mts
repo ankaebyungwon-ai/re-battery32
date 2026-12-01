@@ -86,9 +86,36 @@ for (const x of SET_ASIDE) if (x.doi && mainDois.has(x.doi.toLowerCase())) fail(
 const slugs = new Set(TOPICS.map((t) => t.slug));
 for (const t of TOPICS) for (const r of t.related) if (!slugs.has(r)) fail(`주제 ${t.no}: 이어 읽기에 없는 주제 ${r}`);
 
+// 8. 주제 페이지 내용(content/topics/<slug>.tsx): 본문 인용 = 그 페이지의 refs · policy 목록
+//    그리고 인용한 문헌의 '인용한 주제'에 그 주제 번호가 있어야 함 (참고문헌 페이지 표시와 맞추려고)
+const PCITE = /<PolicyCite\s+id="([^"]+)"/g;
+const listOf = (src: string, key: string) => {
+  const m = src.match(new RegExp(`\\n  ${key}: \\[([^\\]]*)\\]`));
+  return m ? m[1].split(',').map((x) => x.trim().replace(/['"]/g, '')).filter(Boolean) : null;
+};
+let pages = 0;
+for (const f of files('content/topics')) {
+  if (/(types|index)\.ts$/.test(f)) continue;
+  const slug = f.replace(/^.*\//, '').replace(/\.tsx$/, '');
+  const t = TOPICS.find((x) => x.slug === slug);
+  if (!t) { fail(`${f}: 없는 주제 slug`); continue; }
+  pages++;
+  const src = readFileSync(f, 'utf8');
+  const used = new Set<number>();
+  for (const m of src.matchAll(CITE)) for (const n of m[1].split(',').map((x) => Number(x.trim())).filter(Boolean)) used.add(n);
+  const usedP = new Set([...src.matchAll(PCITE)].map((m) => m[1]));
+  const refs = listOf(src, 'refs')?.map(Number), pol = listOf(src, 'policy');
+  if (!refs || !pol) { fail(`${f}: refs · policy 목록을 찾지 못함`); continue; }
+  for (const n of used) if (!refs.includes(n)) fail(`${f}: 본문에서 [${n}]을 인용했는데 refs 목록에 없음`);
+  for (const n of refs) if (!used.has(n)) fail(`${f}: refs 목록의 [${n}]을 본문에서 인용하지 않음`);
+  for (const p of usedP) { if (!pol.includes(p)) fail(`${f}: 본문에서 [${p}]를 인용했는데 policy 목록에 없음`); if (!POLICY.some((x) => x.id === p)) fail(`${f}: 없는 정책 자료 ${p}`); }
+  for (const p of pol) if (!usedP.has(p)) fail(`${f}: policy 목록의 ${p}를 본문에서 인용하지 않음`);
+  for (const n of refs) { const r = REFERENCES.find((x) => x.id === n); if (r && !r.topics.includes(t.no)) fail(`${f}: [${n}]의 인용한 주제에 ${t.no}가 없음`); }
+}
+
 // 결과
 const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');
-console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 따로 뺀 문헌 ${SET_ASIDE.length}편, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳`);
+console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 따로 뺀 문헌 ${SET_ASIDE.length}편, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳, 완성된 주제 페이지 ${pages}쪽`);
 if (warns.length) {
   console.log(`\n출처 확인이 남은 숫자 ${warns.length}개 (TODO):`);
   warns.forEach((w) => console.log('  - ' + w));

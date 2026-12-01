@@ -1,0 +1,7 @@
+.toc { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; }
+.h { font: 600 12.5px/1 var(--font-mono); letter-spacing: .08em; color: var(--mute); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.toc a { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; padding: 7px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 14.5px; line-height: 1.4; }
+.toc a:hover { background: var(--panel); color: var(--ink); }
+.toc a[aria-current] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--c, var(--ink)); }
+.n { font: 600 13px/1.4 var(--font-mono); color: var(--c, var(--mute)); }
