@@ -7,7 +7,9 @@
  *         주석 (있을 때만)
  * 각 항목에 id="ref-번호" → <Cite> 가 여기로 이동하고 :target 으로 강조된다.
  */
+import Link from 'next/link';
 import { REFERENCES, doiUrl, type Reference } from '@/data/references';
+import { TOPICS } from '@/data/topics';
 import s from './RefList.module.css';
 
 const kciUrl = (id: string) => `https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=${id}`;
@@ -33,7 +35,13 @@ export function RefItem({ r, showTopics }: { r: Reference; showTopics?: boolean 
           {r.addedIn && <span className={s.added}>{r.addedIn.slice(0, 4)} 개편 때 추가</span>}
         </p>
         {r.note && <p className={s.note}>{r.note}</p>}
-        {showTopics && r.topics.length > 0 && <p className={s.topics}>인용한 주제 {r.topics.join(' · ')}</p>}
+        {showTopics && r.topics.length > 0 && (
+          <p className={s.topics}>인용한 주제{' '}
+            {[...r.topics].sort().map((no, i) => { const t = TOPICS.find((x) => x.no === no)!; return (
+              <span key={no}>{i > 0 && ' · '}<Link href={`/topics/${t.slug}#ref-${r.id}`}>{no} {t.title}</Link></span>
+            ); })}
+          </p>
+        )}
       </div>
     </li>
   );

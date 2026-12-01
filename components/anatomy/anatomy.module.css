@@ -1,0 +1,72 @@
+/* anatomy.module.css — 해부도 */
+
+.viewer { display: grid; gap: 28px; }
+.first { padding-top: clamp(28px, 4vw, 48px); }
+@media (min-width: 1024px) { .viewer { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); align-items: start; } }
+
+.stage { background: var(--panel); border-radius: var(--radius); padding: 12px; overflow: hidden; }
+.svg { width: 100%; height: 100%; display: block; }
+
+/* 고른 부위 말고는 흐리게 */
+.stage :global(.pk), .stage :global(.pktag) { transition: opacity .25s; }
+.stage[data-sel='cell'] :global(.pk:not([data-k='cell'])),
+.stage[data-sel='module'] :global(.pk:not([data-k='module'])),
+.stage[data-sel='bms'] :global(.pk:not([data-k='bms'])),
+.stage[data-sel='case'] :global(.pk:not([data-k='case'])) { opacity: .28; }
+.stage[data-sel='cell'] :global(.pk[data-k='module']) { opacity: .75; }
+.stage[data-sel='cell'] :global(.pk[data-k='cell'] polyline) { stroke: #111214; opacity: .9; stroke-width: 1.1; }
+.stage[data-sel='cell'] :global(.pktag:not([data-k='cell'])),
+.stage[data-sel='module'] :global(.pktag:not([data-k='module'])),
+.stage[data-sel='bms'] :global(.pktag:not([data-k='bms'])),
+.stage[data-sel='case'] :global(.pktag:not([data-k='case'])) { opacity: .3; }
+
+/* 덮개: 닫힘 → 비침(번호에 올렸을 때) → 열림 */
+.stage :global(.lid) { transition: opacity .35s, transform .45s; }
+.stage[data-lid='peek'] :global(.lid) { opacity: .22; }
+.stage[data-lid='open'] :global(.lid) { opacity: 0; transform: translateY(-60px); }
+
+.side { display: grid; gap: 18px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.lidBtn, .allBtn { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); cursor: pointer; }
+.lidBtn[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.lidBtn::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 1.5px solid currentColor; border-radius: 2px; vertical-align: 0; }
+.lidBtn[aria-pressed='true']::before { background: var(--hv); border-color: var(--hv); }
+.allBtn:disabled { opacity: .45; cursor: default; }
+
+.parts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.partBtn { font: inherit; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 12px 14px; min-height: 64px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); cursor: pointer; font-weight: 600; }
+.partBtn small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); margin-top: 2px; }
+.partBtn:hover { border-color: var(--ink); }
+.partBtn[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--hv); }
+.partBtn[aria-pressed='true'] small { color: #d1d5db; }
+
+.info { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 10px; }
+.infoName { font-size: 22px; font-weight: 700; }
+.infoShort { font-weight: 600; color: var(--ink-2); }
+.hint { color: var(--mute); }
+.pathsLabel { font-size: 13px; font-weight: 600; color: var(--mute); margin-top: 4px; }
+.paths { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.paths li { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 14px; color: var(--mute); }
+.paths li[data-on='true'] { border-color: var(--grp-paths); border-left-width: 4px; color: var(--ink); font-weight: 600; }
+.paths li a { color: inherit; }
+.more { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.more a { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-weight: 600; }
+
+/* 층으로 보면 — 표 */
+.tablewrap { overflow-x: auto; position: relative; }
+.layers { width: 100%; border-collapse: collapse; font-size: 15.5px; min-width: 560px; }
+.layers th, .layers td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.layers thead th { background: var(--panel); font-size: 14px; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+.layers tbody th { white-space: nowrap; }
+
+/* 왜 구조를 알아야 할까 */
+.why { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.why li { border-bottom: 1px solid var(--line); }
+.why a { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 16px; align-items: baseline; padding: 18px 4px; color: var(--ink); text-decoration: none; }
+.why a:hover { background: var(--panel); }
+.whyNo { font: 700 22px/1 var(--font-mono); color: var(--grp-support); grid-row: span 2; }
+.why li:last-child .whyNo { color: var(--grp-design); }
+.whyT { font-weight: 700; font-size: 18px; }
+.whyD { grid-column: 2; color: var(--ink-2); }
+.whyGo { grid-row: 1; grid-column: 3; color: var(--navy); font-weight: 600; }
+@media (max-width: 599px) { .why a { grid-template-columns: 44px 1fr; } .whyGo { display: none; } }

@@ -8,6 +8,8 @@
  *  4. 숫자(stats)의 출처 번호 · 정책 자료가 실제로 있는가, 출처도 '조사자 판단'도 아닌 숫자는 없는가
  *  5. 본문(app · content · components · data/home.tsx)에 쓴 인용 <Cite id={n}> / <Cite ids={[…]}> 가 목록에 있는가
  *  6. 주제 데이터: 이어 읽기 slug 가 실제 주제인가
+ *  7–9. 따로 뺀 문헌 · 주제 페이지 인용과 refs 목록 · 문헌의 '인용한 주제' 일치
+ * 10. 분류별 합계 = 전체 문헌 수
  * 경고로만 알리는 것: 출처 확인이 남은 숫자(todo). STRICT=1 이면 이것도 빌드를 멈춘다 (배포 직전).
  *
  * 실행: node scripts/check-refs.mts   (Node 22.18+ 는 TypeScript 를 그대로 실행)
@@ -127,6 +129,10 @@ if (Object.keys(citedBy).length === TOPICS.length) {
     if (!Object.values(citedBy).some((set) => set.has(r.id))) fail(`[${r.id}] 어느 주제 페이지에서도 인용하지 않음`);
   }
 }
+
+// 10. 분류별 합계 = 전체 문헌 수 (참고문헌 · 소개 페이지가 분류별 수를 더해 보여 줌)
+const catSum = REF_CATEGORIES.reduce((a, c) => a + REFERENCES.filter((r) => r.category === c.key).length, 0);
+if (catSum !== REFERENCES.length) fail(`분류별 합계 ${catSum} ≠ 전체 문헌 ${REFERENCES.length}`);
 
 // 결과
 const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');

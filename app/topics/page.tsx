@@ -5,11 +5,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
-import Pending from '@/components/Pending';
-import { GROUPS, topicsIn } from '@/data/topics';
+import { DEPTHS, GROUPS, TOPICS, topicsIn } from '@/data/topics';
+import { CONTENT } from '@/content/topics';
 import s from './topics.module.css';
 
 export const metadata: Metadata = { title: '14개 주제 한눈에', description: '처리 경로 · 지원 기술 · 평가 · 설계, 네 가지 질문으로 나눈 폐배터리 활용방안 14개 주제.' };
+
+const DEPTH_NOTE: Record<(typeof DEPTHS)[number], string> = {
+  '심층 분석': '보고서의 중심 주제',
+  '개괄': '흐름과 사례를 짚음',
+  '병목으로 다룸': '다른 경로를 막는 걸림돌로 다룸',
+  '확장 후보': '보고서 뒤에 넓혀 볼 주제',
+};
 
 export default function Topics() {
   return (
@@ -43,7 +50,26 @@ export default function Topics() {
       <section className="section" aria-labelledby="h-depth">
         <div className="wrap">
           <h2 id="h-depth">조사의 깊이</h2>
-          <div className="kicker"><Pending step={5}>주제별 조사 깊이 표 (심층 분석 · 개괄 · 병목으로 다룸 · 확장 후보)</Pending></div>
+          <p className="lead">원래 조사 보고서에서 주제마다 다룬 깊이입니다. 이 사이트에서는 14개 주제 모두 같은 틀로 문헌을 보강했고, 괄호 안은 각 쪽에서 인용한 학술 문헌 수입니다.</p>
+          <div className={`kicker ${s.tablewrap}`} role="region" aria-labelledby="h-depth" tabIndex={0}>
+            <table className={s.depth}>
+              <thead><tr><th scope="col">조사 깊이</th><th scope="col">주제</th></tr></thead>
+              <tbody>
+                {DEPTHS.map((d) => (
+                  <tr key={d}>
+                    <th scope="row">{d}<small>{DEPTH_NOTE[d]}</small></th>
+                    <td>
+                      <ul className={s.depthList}>
+                        {TOPICS.filter((t) => t.depth === d).map((t) => (
+                          <li key={t.slug}><Link href={`/topics/${t.slug}`}><span className="mono">{t.no}</span> {t.title}</Link> <span className={`mono ${s.cnt}`}>({CONTENT[t.slug]?.refs.length ?? 0}편)</span></li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </>

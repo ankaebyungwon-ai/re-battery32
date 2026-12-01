@@ -1,6 +1,0 @@
-.block { padding: 40px 0; border-top: 1px solid var(--line); display: grid; gap: 16px; }
-.block h2 { font-size: 22px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
-.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.note { font-size: 14px; color: var(--mute); }
-@media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }

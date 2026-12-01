@@ -8,3 +8,14 @@
 .no { color: var(--c); font-weight: 600; font-size: 15px; flex: none; width: 2.2em; }
 .list b { font-size: 17px; }
 .list small { display: block; color: var(--mute); font-size: 14.5px; margin-top: 2px; }
+
+/* 조사의 깊이 */
+.tablewrap { overflow-x: auto; position: relative; }
+.depth { width: 100%; border-collapse: collapse; min-width: 480px; }
+.depth th, .depth td { text-align: left; vertical-align: top; padding: 14px; border-bottom: 1px solid var(--line); }
+.depth thead th { background: var(--panel); font-size: 14px; border-bottom: 2px solid var(--ink); }
+.depth tbody th { width: 30%; font-size: 17px; }
+.depth tbody th small { display: block; font-weight: 400; font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+.depthList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.depthList a { font-weight: 600; }
+.cnt { font-size: 13px; color: var(--mute); }

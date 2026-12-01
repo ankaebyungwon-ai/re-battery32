@@ -1,0 +1,78 @@
+/*
+ * rb-theme.css — Re-Battery 사이트에 맞춘 흰 바탕 · 검은 글자 디자인
+ * 원본(esp32-bms-lab3D v9)의 크림색 · 남색 · 노랑 디자인을 덮어쓴다. 기능과 배치는 그대로.
+ * - 바탕: 흰색, 보조 면: 옅은 회색(#f4f5f7)
+ * - 조작(남색)과 진행(노랑)은 검정으로, 글자는 흰색
+ * - 상태색(정상 · 주의 · 경고 · 위험)과 부품 실물 색(전선 · 저항)은 뜻이 있어 그대로 둔다
+ * - 글꼴은 사이트와 같은 Pretendard · IBM Plex Mono (이 폴더에 함께 담음, 외부 글꼴 서버 없음)
+ */
+@import url('fonts/pretendard.css');
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url('fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 600 700; font-display: swap; src: url('fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
+
+:root, :lang(ja), :lang(zh) {
+  --bg: #ffffff; --card: #ffffff; --card-border: #dcdfe4; --tile: #ffffff; --tile-border: #dcdfe4;
+  --line: #e5e7eb; --warm-line: #c9cdd3;
+  --ink: #111214; --ink-soft: #2b2f36; --muted: #4b5563; --faint: #6b7280; --track: #e5e7eb; --terminal: #111214;
+  --yellow-hi: #f4f5f7; --yellow: #e5e7eb; --yellow-lo: #111214; --yellow-ink: #111214;
+  --navy-hi: #111214; --navy: #111214; --navy-deep: #111214;
+  --hv: #d9611a;
+  --f-display: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --f-ui: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-card: 8px; --r-tile: 6px;
+}
+.word { font-family: var(--f-display); letter-spacing: -0.01em; font-size: 22px; }
+.word em { color: var(--ink); font-weight: 400; }
+
+/* 그림자 · 그라데이션 걷어내기: 1px 선으로만 나눈다 */
+.card { box-shadow: none; }
+.logo, .segtop [aria-pressed="true"], .segtop [aria-current="page"], .segtop button[aria-pressed="true"],
+.navbtn, .round, .num, .power, .ybtn, .hbtn.y, .seg button[aria-checked="true"] { background: #111214; box-shadow: none; border-color: #111214; color: #fff; }
+.logo svg path[fill] { fill: #d9611a; }
+/* 아이콘이 짙은 색으로 그려진 둥근 단추 · 눌린 도구 단추는 옅은 회색 + 검은 테두리 */
+.chip .ic, .chipi, .dlic, .tools button[aria-pressed="true"], .iconbtn[aria-pressed="true"], .tbtn[aria-pressed="true"] { background: #e5e7eb; border: 1.5px solid #111214; box-shadow: none; color: #111214; }
+.tools button, .tile, .float { box-shadow: none; }
+.power[aria-pressed="true"] { background: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 22%, transparent); }
+.navbtn.warnbtn { background: var(--trip); }
+.ybtn { color: #fff; }
+.ybtn:hover, .navbtn:hover, .round:hover { background: #2b2f36; }
+
+/* 노랑 옅은 바탕(#fff8e2 등) → 옅은 회색 + 검은 선 */
+.segtop a.segsens:hover, .sl button.on, .scard.on, .pcard.on, .dlcard, .scard2.sel, .schip.on, .note.use, .banner { background: #f4f5f7; }
+.presets button { background: #fff; }
+.scard2.sel, .schip.on { box-shadow: inset 0 -3px 0 var(--hv); border-color: #111214; }
+.sl button.on .no, .schip.on b, .mini.y { background: #111214; color: #fff; }
+.dlcard:hover { background: #eceef1; }
+.scard.on { border-color: #111214; box-shadow: inset 0 -3px 0 var(--hv); }
+.sl button.on, .pcard.on, .pcard:hover { border-color: #111214; }
+.scard .thumb { background: #eceef1; }
+.dlcard { border-color: #111214; }
+
+/* 진행 중 표시(노랑이 쓰이던 곳)는 흰 글자 검정 칩 */
+.tag.probe { background: #111214; color: #fff; border-color: #111214; }
+.rl .tagx, .pnum { background: #111214; color: #fff; }
+#flowsvg [data-node].on rect { fill: #111214; stroke: #111214; }
+#flowsvg [data-node].on text { fill: #fff; }
+
+/* 어두운 단말 · 말풍선 안의 강조는 주황 (검정 위 검정 방지) */
+.code .n, .tip .act, .tip .mono { color: #f59e5b; }
+.ttabs button[aria-selected="true"] { border-bottom-color: #f59e5b; }
+.term pre { color: #a7f3d0; }
+
+/* 초점 테두리: 사이트와 같은 주황 3px */
+:focus-visible { outline: 3px solid var(--hv); outline-offset: 2px; }
+
+/* 사이트로 돌아가는 링크 (각 화면 머리 맨 앞) */
+.rb-back { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13.5px; white-space: nowrap; flex: none; }
+.rb-back:hover { background: #111214; color: #fff; }
+@media (max-width: 820px) { .rb-back { height: 34px; padding: 0 10px; } }
+
+/* 좁은 화면: 머리 줄이 넘치지 않게 보기 단추 묶음을 가로로 밀어 보게 */
+@media (max-width: 820px) {
+  .top > * { min-width: 0; }
+  .segtop { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .segtop::-webkit-scrollbar { display: none; }
+  .segtop button, .segtop a { white-space: nowrap; flex: none; }
+}

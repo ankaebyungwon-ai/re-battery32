@@ -1,0 +1,42 @@
+/* about.module.css — 사이트 소개 */
+.toc { margin-top: 24px; }
+.toc ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 15.5px; }
+@media (min-width: 900px) { .toc ol { grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 40px; } }
+
+.nums { margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+.nums > div { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); }
+.nums dt { font-size: 14px; font-weight: 600; color: var(--mute); }
+.nums dd { margin: 4px 0; font-size: 40px; font-weight: 600; line-height: 1.1; }
+.nums p { font-size: 13.5px; color: var(--ink-2); }
+
+.groups { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.groups li { padding: 18px 0 18px 16px; border-bottom: 1px solid var(--line); border-left: 4px solid var(--c); }
+.gHead { font-size: 13px; color: var(--mute); letter-spacing: .04em; }
+.gLetter { color: var(--c); font-weight: 700; font-size: 15px; }
+.groups h3 { margin: 4px 0 6px; font-size: 20px; }
+.groups h3 a { color: var(--ink); }
+.gTopics { font-size: 15px; }
+
+.read { display: grid; gap: 28px; margin-top: 20px; }
+@media (min-width: 900px) { .read { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.legendHead { font-weight: 700; margin-bottom: 8px; }
+
+.rules { margin: 20px 0 0; padding-left: 22px; display: grid; gap: 8px; max-width: 80ch; }
+.corrHead { margin-top: 36px; margin-bottom: 12px; }
+.tablewrap { overflow-x: auto; position: relative; }
+.table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 15px; }
+.table th, .table td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.table thead th { background: var(--panel); font-size: 14px; border-bottom: 2px solid var(--ink); }
+.table td:first-child { white-space: nowrap; }
+.table td:nth-child(2) { white-space: nowrap; }
+
+.progress { margin-top: 16px; font-size: 17px; }
+.bar { height: 8px; background: var(--panel); border-radius: 4px; margin-top: 8px; overflow: hidden; max-width: 520px; }
+.bar span { display: block; height: 100%; background: var(--ink); }
+
+.swatches { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.swatches li { display: grid; grid-template-columns: 28px 1fr; gap: 0 10px; align-items: center; }
+.chip { width: 28px; height: 28px; border-radius: 6px; grid-row: span 2; }
+.swatches small { color: var(--mute); font-size: 13px; }
+.notice { max-width: 80ch; color: var(--ink-2); }
