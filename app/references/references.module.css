@@ -1,9 +1,9 @@
 /* references.module.css — 참고문헌 */
 .jump { margin-top: 28px; }
 .jump ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-.jump a { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; min-height: 64px; }
-.jump a:hover { border-color: var(--ink); }
-.jump a .mono { font-size: 22px; font-weight: 600; }
+.jump ul a { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; min-height: 64px; }
+.jump ul a:hover { border-color: var(--ink); }
+.jump ul a .mono { font-size: 22px; font-weight: 600; }
 .jump small { grid-column: 1 / -1; color: var(--mute); font-size: 13px; }
 .sum { margin-top: 12px; font-size: 14.5px; color: var(--ink-2); }
 .n { font-size: 0.7em; color: var(--mute); font-weight: 500; margin-left: 6px; }
