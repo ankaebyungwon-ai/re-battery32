@@ -6,7 +6,7 @@
  *  2. DOI 가 '10.' 으로 시작하고 중복이 없는가, 식별자가 하나도 없는 문헌은 없는가
  *  3. 문헌의 주제 번호가 01–14 안에 있는가, 모든 주제에 문헌이 1편 이상 있는가
  *  4. 숫자(stats)의 출처 번호 · 정책 자료가 실제로 있는가, 출처도 '조사자 판단'도 아닌 숫자는 없는가
- *  5. 본문(app · content · components)에 쓴 인용 <Cite id={n}> / <Cite ids={[…]}> 가 목록에 있는가
+ *  5. 본문(app · content · components · data/home.tsx)에 쓴 인용 <Cite id={n}> / <Cite ids={[…]}> 가 목록에 있는가
  *  6. 주제 데이터: 이어 읽기 slug 가 실제 주제인가
  * 경고로만 알리는 것: 출처 확인이 남은 숫자(todo). STRICT=1 이면 이것도 빌드를 멈춘다 (배포 직전).
  *
@@ -66,7 +66,7 @@ function* files(dir: string): Generator<string> {
 }
 const CITE = /<Cite\s+ids?=\{\s*\[?([\d,\s]+)\]?\s*\}/g;
 let citeCount = 0;
-for (const dir of ['app', 'content', 'components']) {
+for (const dir of ['app', 'content', 'components', 'data']) {
   for (const f of files(dir)) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(CITE)) {
