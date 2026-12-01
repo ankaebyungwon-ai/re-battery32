@@ -43,7 +43,7 @@ export default function Anatomy() {
       <section className={`section ${s.first}`} aria-labelledby="h-parts">
         <div className="wrap">
           <h2 id="h-parts" className="vh">부위 네 곳</h2>
-          <Figure n={1} concept interactive caption={<>직접 그린 예시 팩입니다(파우치형 셀, 모듈 8개 + 뒤쪽 2단 모듈). 특정 제조사 제품이 아니며, 층 두께와 간격은 과장했습니다. 주황 선은 고전압 배선입니다. 부위 구성은 자동 해체 연구의 팩 구조 설명을 참고했습니다<Cite id={89} page="/references" />.</>}>
+          <Figure n={1} concept interactive caption={<>직접 그린 예시 팩입니다. 전기차 팩에서 흔한 배치를 따랐습니다. 바닥 4개 구역에 모듈 8개를 놓고 맨 뒤 구역 위에 모듈 2개를 한 층 더 얹었으며, 모듈 위로 주황 고전압 배선이 지나 앞쪽 차단 장치(BDU)로 모이고, 모듈 아래에는 냉각판이 있습니다. 특정 제조사 제품이 아니며 크기와 간격은 단순하게 바꿨습니다. 부위 구성은 자동 해체 연구의 팩 구조 설명을 참고했습니다<Cite id={89} page="/references" />.</>}>
             <AnatomyViewer svg={pack.svg} viewBox={pack.viewBox} zoom={pack.zoom} />
           </Figure>
         </div>
