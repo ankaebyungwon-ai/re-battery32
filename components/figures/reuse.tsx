@@ -6,6 +6,7 @@
  * 숫자는 모두 본문에 인용한 문헌의 값. 값을 바꾸면 캡션 · 본문도 함께 바꾼다.
  */
 import Link from 'next/link';
+import { BarChart } from './common';
 import s from './figures.module.css';
 
 const STAIRS = [
@@ -57,38 +58,12 @@ export function TwoLives() {
   );
 }
 
-const GWP = [
-  { name: '재활용만', v: 13.85 },
-  { name: '두 번째 삶 → 재활용', v: 2.84 },
-  { name: '두 · 세 번째 삶 → 재활용', v: -6.83 },
-];
-
 export function GwpBars() {
-  const W = 640, L = 190, R = 70, rowH = 46, top = 34;
-  const min = -10, max = 15, X = (v: number) => L + ((v - min) / (max - min)) * (W - L - R);
-  const H = top + GWP.length * rowH + 30;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={s.bars}>
-      <text x={X(0)} y={16} textAnchor="middle" fontSize={12} fill="#4b5563">0</text>
-      {[-5, 5, 10].map((t) => (
-        <g key={t}>
-          <line x1={X(t)} x2={X(t)} y1={24} y2={H - 26} stroke="#dcdfe4" strokeDasharray="3 3" />
-          <text x={X(t)} y={16} textAnchor="middle" fontSize={12} fill="#4b5563" fontFamily="IBM Plex Mono, monospace">{t}</text>
-        </g>
-      ))}
-      {GWP.map((g, i) => {
-        const y = top + i * rowH, x0 = X(Math.min(0, g.v)), w = Math.abs(X(g.v) - X(0));
-        const neg = g.v < 0;
-        return (
-          <g key={g.name}>
-            <text x={0} y={y + 20} fontSize={14} fontWeight={600} fill="#111214">{g.name}</text>
-            <rect x={x0} y={y + 4} width={w} height={24} fill={neg ? '#1b7a5a' : i === 0 ? '#6b7280' : '#0b3f8c'} />
-            <text x={neg ? x0 - 6 : X(g.v) + 6} y={y + 21} textAnchor={neg ? 'end' : 'start'} fontSize={13} fontWeight={700} fill="#111214" fontFamily="IBM Plex Mono, monospace">{g.v.toFixed(2)}</text>
-          </g>
-        );
-      })}
-      <line x1={X(0)} x2={X(0)} y1={24} y2={H - 26} stroke="#111214" strokeWidth={1.5} />
-      <text x={W - R + 60} y={H - 6} textAnchor="end" fontSize={12} fill="#4b5563">kg CO₂ eq / kWh · 왼쪽(음수)일수록 이득</text>
-    </svg>
+    <BarChart unit="kg CO₂ eq / kWh · 음수일수록 이득" min={-10} max={15} ticks={[-5, 0, 5, 10]} digits={2} bars={[
+      { label: '재활용만', value: 13.85, tone: 'mute' },
+      { label: '두 번째 삶 → 재활용', value: 2.84, tone: 'base' },
+      { label: '두 · 세 번째 삶 → 재활용', value: -6.83, tone: 'good' },
+    ]} />
   );
 }

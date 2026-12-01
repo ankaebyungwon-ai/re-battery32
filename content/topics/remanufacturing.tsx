@@ -15,18 +15,18 @@ import type { TopicContent } from './types';
 /* 그림 2: 직렬로 이어진 셀 12개 중 혼자 다르게 늙은 셀 하나 (개념 그림) */
 function CellRow() {
   return (
-    <svg viewBox="0 0 640 120">
+    <svg viewBox="0 0 640 140">
       {Array.from({ length: 12 }, (_, i) => {
         const x = 14 + i * 51, odd = i === 7;
         return (
           <g key={i}>
-            <rect x={x} y={26} width={40} height={62} rx={4} fill={odd ? '#fde7d8' : '#e7eaee'} stroke={odd ? '#d9611a' : '#9aa3ae'} strokeWidth={odd ? 3 : 1.2} />
-            <text x={x + 20} y={110} textAnchor="middle" fontSize={12} fill="#4b5563" fontFamily="IBM Plex Mono, monospace">{i + 1}</text>
-            {i < 11 && <line x1={x + 40} x2={x + 51} y1={57} y2={57} stroke="#111214" strokeWidth={2} />}
+            <rect x={x} y={34} width={40} height={62} rx={4} fill={odd ? '#fde7d8' : '#e7eaee'} stroke={odd ? '#d9611a' : '#9aa3ae'} strokeWidth={odd ? 3 : 1.2} />
+            <text x={x + 20} y={124} textAnchor="middle" fontSize={20} fill="#4b5563" fontFamily="IBM Plex Mono, monospace">{i + 1}</text>
+            {i < 11 && <line x1={x + 40} x2={x + 51} y1={65} y2={65} stroke="#111214" strokeWidth={2} />}
           </g>
         );
       })}
-      <text x={14 + 7 * 51 + 20} y={18} textAnchor="middle" fontSize={13} fontWeight={700} fill="#d9611a">이 셀만 교체</text>
+      <text x={14 + 7 * 51 + 20} y={24} textAnchor="middle" fontSize={24} fontWeight={700} fill="#d9611a">이 셀만 교체</text>
     </svg>
   );
 }

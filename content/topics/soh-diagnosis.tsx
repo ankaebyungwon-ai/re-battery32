@@ -17,15 +17,15 @@ function KneeCurve() {
     return [40 + x * 560, 20 + (1 - y) * 300];
   });
   return (
-    <svg viewBox="0 0 640 260">
+    <svg viewBox="0 0 640 280">
       <line x1={40} x2={610} y1={230} y2={230} stroke="#111214" />
       <line x1={40} x2={40} y1={10} y2={230} stroke="#111214" />
-      <text x={610} y={250} textAnchor="end" fontSize={12} fill="#4b5563">사용 횟수(사이클) →</text>
-      <text x={46} y={18} fontSize={12} fill="#4b5563">남은 용량</text>
-      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0b3f8c" strokeWidth={3} />
-      <circle cx={40 + 0.65 * 560} cy={20 + 0.18 * 0.65 * 300} r={7} fill="#d9611a" />
-      <text x={40 + 0.65 * 560 + 12} y={20 + 0.18 * 0.65 * 300 - 8} fontSize={13} fontWeight={700} fill="#d9611a">무릎 — 여기서부터 급격히</text>
-      <text x={120} y={70} fontSize={12.5} fill="#2b2f36">천천히 줄어드는 구간</text>
+      <text x={610} y={264} textAnchor="end" fontSize={22} fill="#4b5563">사용 횟수 →</text>
+      <text x={50} y={34} fontSize={22} fill="#4b5563">남은 용량</text>
+      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0b3f8c" strokeWidth={4} />
+      <circle cx={40 + 0.65 * 560} cy={20 + 0.18 * 0.65 * 300} r={9} fill="#d9611a" />
+      <text x={40 + 0.65 * 560 + 16} y={20 + 0.18 * 0.65 * 300 - 12} fontSize={24} fontWeight={700} fill="#d9611a">무릎: 급격히 나빠짐</text>
+      <text x={70} y={100} fontSize={22} fill="#2b2f36">천천히 줄어드는 구간</text>
     </svg>
   );
 }

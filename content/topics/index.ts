@@ -1,5 +1,5 @@
 /*
- * 주제별 내용 모음 — slug → 내용. 아직 없는 주제는 틀의 머리만 보이고 '준비 중'.
+ * 주제별 내용 모음 — slug → 내용 (14개 모두 완성)
  */
 import type { TopicContent } from './types';
 import remanufacturing from './remanufacturing';
@@ -12,9 +12,15 @@ import automatedDisassembly from './automated-disassembly';
 import byproductRecovery from './byproduct-recovery';
 import traceability from './traceability';
 import certification from './certification';
+import lca from './lca';
+import technoEconomic from './techno-economic';
+import supplyChain from './supply-chain';
+import designForDisassembly from './design-for-disassembly';
 
 export const CONTENT: Partial<Record<string, TopicContent>> = {
   remanufacturing, reuse, recycling, upcycling,
   'soh-diagnosis': sohDiagnosis, safety, 'automated-disassembly': automatedDisassembly,
   'byproduct-recovery': byproductRecovery, traceability, certification,
+  lca, 'techno-economic': technoEconomic, 'supply-chain': supplyChain,
+  'design-for-disassembly': designForDisassembly,
 };

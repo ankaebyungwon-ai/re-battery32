@@ -24,8 +24,6 @@ a.stBox:hover { background: var(--panel); }
 .two th[scope='row'] { white-space: nowrap; color: var(--ink-2); font-weight: 600; }
 .two thead th:nth-child(3), .two td:nth-child(3) { background: #f2f7f4; }
 
-/* 막대 */
-.bars { width: 100%; height: auto; display: block; }
 
 /* 100칸 격자 */
 .sub { display: grid; gap: 16px; }

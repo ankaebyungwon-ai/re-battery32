@@ -113,6 +113,21 @@ for (const f of files('content/topics')) {
   for (const n of refs) { const r = REFERENCES.find((x) => x.id === n); if (r && !r.topics.includes(t.no)) fail(`${f}: [${n}]의 인용한 주제에 ${t.no}가 없음`); }
 }
 
+// 9. 문헌의 '인용한 주제'와 실제 주제 페이지 인용이 일치하는가 (완성된 페이지 기준), 인용 안 된 문헌은 없는가
+const citedBy: Record<string, Set<number>> = {};
+for (const f of files('content/topics')) {
+  if (/(types|index)\.ts$/.test(f)) continue;
+  const t = TOPICS.find((x) => x.slug === f.replace(/^.*\//, '').replace(/\.tsx$/, ''));
+  const refs = t && listOf(readFileSync(f, 'utf8'), 'refs');
+  if (t && refs) citedBy[t.no] = new Set(refs.map(Number));
+}
+if (Object.keys(citedBy).length === TOPICS.length) {
+  for (const r of REFERENCES) {
+    for (const t of r.topics) if (!citedBy[t]?.has(r.id)) fail(`[${r.id}] 인용한 주제에 ${t}가 있으나 그 페이지는 인용하지 않음`);
+    if (!Object.values(citedBy).some((set) => set.has(r.id))) fail(`[${r.id}] 어느 주제 페이지에서도 인용하지 않음`);
+  }
+}
+
 // 결과
 const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');
 console.log(`출처 검사: 문헌 ${REFERENCES.length}편 (${byCat}), 정책 자료 ${POLICY.length}건, 따로 뺀 문헌 ${SET_ASIDE.length}편, 숫자 ${STATS.length}개, 본문 인용 ${citeCount}곳, 완성된 주제 페이지 ${pages}쪽`);

@@ -12,16 +12,16 @@ import type { TopicContent } from './types';
 /* 그림 4: 방전 후 전압이 다시 오르는 현상 (개념 그림) */
 function Rebound() {
   return (
-    <svg viewBox="0 0 640 240">
+    <svg viewBox="0 0 640 260">
       <line x1={50} x2={610} y1={200} y2={200} stroke="#111214" />
       <line x1={50} x2={50} y1={14} y2={200} stroke="#111214" />
-      <text x={610} y={222} textAnchor="end" fontSize={12} fill="#4b5563">시간 →</text>
-      <text x={56} y={24} fontSize={12} fill="#4b5563">전압</text>
-      <polyline points="50,40 140,70 220,120 290,170 320,186 330,186" fill="none" stroke="#0b3f8c" strokeWidth={3} />
-      <polyline points="330,186 360,160 410,140 480,130 600,126" fill="none" stroke="#d9611a" strokeWidth={3} strokeDasharray="7 5" />
-      <line x1={330} x2={330} y1={186} y2={200} stroke="#111214" strokeDasharray="2 3" />
-      <text x={334} y={180} fontSize={12.5} fill="#111214">회로에서 떼어 냄 — ‘다 뺐다’고 읽힘</text>
-      <text x={430} y={118} fontSize={13} fontWeight={700} fill="#d9611a">전압이 스스로 다시 오름</text>
+      <text x={610} y={236} textAnchor="end" fontSize={22} fill="#4b5563">시간 →</text>
+      <text x={60} y={36} fontSize={22} fill="#4b5563">전압</text>
+      <polyline points="50,50 140,76 220,120 290,170 320,186 330,186" fill="none" stroke="#0b3f8c" strokeWidth={4} />
+      <polyline points="330,186 360,160 410,140 480,130 600,126" fill="none" stroke="#d9611a" strokeWidth={4} strokeDasharray="9 6" />
+      <circle cx={330} cy={186} r={7} fill="#111214" />
+      <text x={318} y={236} textAnchor="end" fontSize={22} fill="#111214">회로에서 뗌 — ‘다 뺐다’</text>
+      <text x={600} y={104} textAnchor="end" fontSize={24} fontWeight={700} fill="#d9611a">전압이 다시 오름</text>
     </svg>
   );
 }
