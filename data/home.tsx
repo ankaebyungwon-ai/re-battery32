@@ -35,8 +35,8 @@ export const LAYERS: Record<Group, React.ReactNode> = {
 /* TOPICS — 펼치면 보이는 두세 문장 */
 export const SUMMARY: Record<string, React.ReactNode> = {
   remanufacturing: <>팩을 열어 성능이 떨어진 셀이나 모듈만 바꾸고 다시 전기차용 배터리로 쓰는 길입니다. 셀 단위까지 분해하고 선별하는 공정이 전제됩니다<Cite id={103} page="/references" />.</>,
-  reuse: <>차에는 부족해진 배터리를 ESS · UPS 처럼 요구 성능이 낮은 용도로 옮겨 한 번 더 씁니다. 비용 · 에너지 · 탄소 면에서 이득이 있지만, 새 배터리를 얼마나 대신하느냐에 따라 크기가 달라집니다<Cite ids={[91, 97]} page="/references" />.</>,
-  recycling: <>배터리를 부수고 녹여 니켈 · 코발트 · 리튬 같은 금속을 원료로 되돌립니다. 국내 재활용 산업은 습식 공정을 중심으로 자랐습니다<Cite id={67} page="/references" />.</>,
+  reuse: <>차에는 부족해진 배터리를 ESS · UPS 처럼 요구 성능이 낮은 용도로 옮겨 한 번 더 씁니다. 비용 · 에너지 · 탄소 면에서 이득이 있지만, 새 배터리를 얼마나 대신하느냐에 따라 크기가 달라집니다<Cite ids={[91, 96]} page="/references" />.</>,
+  recycling: <>배터리를 부수고 녹여 니켈 · 코발트 · 리튬 같은 금속을 원료로 되돌립니다. 국내 대표 재활용 기업은 10년 넘게 상용 공정을 운영해 왔고, 상용 공정은 습식 제련을 바탕으로 합니다<Cite ids={[67, 61]} page="/references" />.</>,
   upcycling: <>폐양극재를 금속 원소까지 분해하지 않고 촉매나 다른 전극 소재로 바꾸는 연구 단계의 길입니다<Cite ids={[114, 119]} page="/references" />. 아직 공장 규모로 검증된 사례는 드뭅니다.</>,
   'soh-diagnosis': <>떼어 낸 배터리의 남은 용량과 건강 상태를 재서 어느 길로 보낼지 정합니다. 이력 자료가 없을 때 짧은 펄스 시험과 기계학습으로 판정 시간을 줄이는 연구가 이어지고 있습니다<Cite id={83} page="/references" />.</>,
   safety: <>모든 처리는 방전에서 시작합니다. 소금물 방전처럼 흔히 쓰는 방법도 한계가 있고<Cite id={46} page="/references" />, 불이 나면 유독한 불화 가스가 나올 수 있습니다<Cite id={47} page="/references" />.</>,

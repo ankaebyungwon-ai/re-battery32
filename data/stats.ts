@@ -21,6 +21,8 @@ export interface PolicySource { id: string; org: string; date: string; title: st
 
 export const POLICY: PolicySource[] = [
   { id: 'P1', org: '법무법인(유한) 태평양', date: '2026-11-16', title: '「사용후배터리법」 시행을 앞둔 하위법령 쟁점과 우리 기업의 대응 과제 (BKL Legal Update)', url: 'https://www.bkl.co.kr/law/insight/newsletter/6861', kind: '법률 해설' },
+  { id: 'C1', org: '성일하이텍', date: '2026-12-01', title: '친환경 리사이클러 소개 — "금속산화분말 기준 회수율 95% 이상" (회사 누리집, 2026-12-01 확인)', url: 'https://www.sungeelht.com/html/7', kind: '기업 발표' },
+  { id: 'C2', org: '성일하이텍', date: '2022-07-14', title: '이강명 대표 인터뷰 — 폐배터리 리튬 추출 시 광산 생산 대비 CO₂ 최대 70% 절감 (한국경제신문 인터뷰, 회사 누리집 게시)', url: 'https://www.sungeelht.com/board/view/20?boardno=18', kind: '기업 발표' },
   { id: 'P3', org: 'EUR-Lex', date: '2023', title: 'Summary: Sustainability rules for batteries and waste batteries — Regulation (EU) 2023/1542', url: 'https://eur-lex.europa.eu/EN/legal-content/summary/sustainability-rules-for-batteries-and-waste-batteries.html', kind: 'EU 규정 요약' },
 ];
 
@@ -46,8 +48,8 @@ export const STATS: Stat[] = [
   { key: 'law-2027', value: '2027.5.27', label: '「사용후 배터리의 관리 및 산업육성에 관한 법률」 시행일', tier: 'policy', policy: ['P1'], note: '떼기 전 성능평가 · 안전검사 의무' },
   { key: 'eu-li-2027', value: '리튬 50%', label: 'EU 폐배터리 리튬 회수 목표 (2027년 말)', tier: 'policy', policy: ['P3'], note: '2031년 말 80%' },
   { key: 'topics', value: '14', label: '연구 주제', tier: 'author' },
-  { key: 'hydro-95', value: '95%+', label: '습식 공정 금속 회수율', tier: 'company', todo: '기존 사이트에 "기업 자체 발표"로만 적혀 있고 어느 기업 발표인지 출처가 없음 → 5단계에서 기업 발표 원문 확인' },
-  { key: 'co2-70', value: '70%', label: 'CO₂ 절감 (기업 발표)', tier: 'company', todo: '기존 사이트 고지문의 기업 발표 수치. 발표 기업 · 원문 확인 필요' },
+  { key: 'hydro-95', value: '95% 이상', label: '습식 공정 금속 회수율 (금속산화분말 기준, 기업 발표)', tier: 'company', policy: ['C1'], note: '국내 대표 재활용 기업이 스스로 밝힌 수치. 외부 검증 전' },
+  { key: 'co2-70', value: '최대 70%', label: '폐배터리 리튬의 CO₂ 절감 (광산 생산 대비, 기업 대표 발언)', tier: 'company', policy: ['C2'], note: '2022년 언론 인터뷰의 발언. 계산 근거는 공개되지 않음' },
   { key: 'process-9-4', value: '9 → 4', label: '재활용 공정 9종 중 상용 · 준상용 4종', tier: 'author', note: '나머지 5종은 이론 · 연구 단계 (조사자 분류)' },
 ];
 

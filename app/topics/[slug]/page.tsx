@@ -61,7 +61,7 @@ export default async function TopicPage({ params }: Props) {
         {c && (
           <ul className={s.chips} aria-label="이 페이지 정보">
             <li><span>조사 비중</span>{t.depth}</li>
-            <li><span>인용</span>학술 문헌 {c.refs.length}편{c.policy.length > 0 && ` · 정책 자료 ${c.policy.length}건`}</li>
+            <li><span>인용</span>학술 문헌 {c.refs.length}편{c.policy.length > 0 && ` · 그 밖의 자료 ${c.policy.length}건`}</li>
             <li><span>기준 시점</span>{ym(c.asOf)}</li>
           </ul>
         )}
