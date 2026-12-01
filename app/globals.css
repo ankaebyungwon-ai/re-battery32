@@ -45,6 +45,9 @@ img, svg, video { max-width: 100%; }
 .section { padding: var(--section) 0; }
 .section + .section { border-top: 1px solid var(--line); }
 
+/* 등각 투영 그림의 모서리 선 (lib/iso.ts) */
+.iso-e { stroke: #111214; stroke-opacity: .28; stroke-width: .7; stroke-linejoin: round; }
+
 /* 다음 단계에서 채울 자리 — 무엇이 들어올지 적어 둔다 */
 .pending { border: 1px dashed #9ca3af; border-radius: var(--radius); padding: 18px 20px; color: var(--mute); font-size: 15px; background: #fafafa; }
 .pending b { color: var(--ink); }

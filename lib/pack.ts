@@ -36,7 +36,8 @@ const LV = '#2b313b';        // 저전압 감지선
 
 type P3 = [number, number, number];
 
-export function drawPack(opts: { lid?: boolean } = {}): { svg: string; viewBox: string; zoom: Record<PartKey, Box2> } {
+export function drawPack(opts: { lid?: boolean; prefix?: string; tags?: boolean } = {}): { svg: string; viewBox: string; zoom: Record<PartKey, Box2> } {
+  const P = opts.prefix ?? 'pk';   // id 접두사 — 한 페이지에 팩을 두 번 그릴 때 겹치지 않게
   const iso = createIso();
   const { pr, face, box, line } = iso;
 
@@ -55,7 +56,7 @@ export function drawPack(opts: { lid?: boolean } = {}): { svg: string; viewBox: 
   const cable = (pts: P3[], w = 5) => line(pts, HV, w) + line(pts, HV_HI, w * 0.28, 'opacity=".75"');
 
   /* ── 바닥 그림자 ── */
-  draw('none', () => face([[18, 18, 0], [600, 18, 0], [600, 372, 0], [18, 372, 0]], 'rgba(17,18,20,.16)', 'filter="url(#pk-sh)"'));
+  draw('none', () => face([[18, 18, 0], [600, 18, 0], [600, 372, 0], [18, 372, 0]], 'rgba(17,18,20,.16)', `filter="url(#${P}-sh)"`));
 
   /* ── 04 트레이 · 냉각판 (뒤쪽 벽까지) ── */
   draw('case', () => {
@@ -137,7 +138,7 @@ export function drawPack(opts: { lid?: boolean } = {}): { svg: string; viewBox: 
   /* ── 덮개 (해부도에서만): 반투명, 위층 부분은 높게 ── */
   if (opts.lid) {
     draw('lid', () => {
-      const F = 'url(#pk-lid)', E = 'stroke="#ffffff" stroke-opacity=".9" stroke-width="1.2" stroke-linejoin="round"';
+      const F = `url(#${P}-lid)`, E = 'stroke="#ffffff" stroke-opacity=".9" stroke-width="1.2" stroke-linejoin="round"';
       const E2 = 'stroke="#111214" stroke-opacity=".35" stroke-width="1"';
       let o = '';
       // 보이지 않는 뒤쪽 모서리를 가는 선으로 (유리 상자처럼)
@@ -161,7 +162,7 @@ export function drawPack(opts: { lid?: boolean } = {}): { svg: string; viewBox: 
   /* 번호 표지 (맨 위) */
   const tags: [PartKey, number, P3][] = [['cell', 1, [232, 90, 66]], ['module', 2, [344, 250, 67]], ['bms', 3, [31, 210, 82]], ['case', 4, [540, 258, 12]]];
   let tagSvg = '', tagTop = Infinity;
-  for (const [k, n, at] of tags) {
+  for (const [k, n, at] of opts.tags === false ? [] : tags) {
     const [x, y] = pr(...at);
     const x2 = x + (n === 4 ? 26 : n === 3 ? -20 : 0), y2 = y - (opts.lid && n !== 4 ? 70 : 36);
     tagSvg += `<g class="pktag" data-k="${k}"><line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(y2 + 12).toFixed(1)}" stroke="#111214" stroke-width="1.2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#111214"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="13" fill="#111214"/><text x="${x2.toFixed(1)}" y="${(y2 + 4.6).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#fff">0${n}</text></g>`;
@@ -175,8 +176,8 @@ export function drawPack(opts: { lid?: boolean } = {}): { svg: string; viewBox: 
   const [x0, y0, x1, y1] = iso.bounds();
   const pad = 20;
   const top = Math.min(y0, tagTop);
-  const defs = `<defs><filter id="pk-sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>`
-    + `<linearGradient id="pk-lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".55" stop-color="#c9d4df"/><stop offset="1" stop-color="#aebccb"/></linearGradient></defs>`;
+  const defs = `<defs><filter id="${P}-sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>`
+    + `<linearGradient id="${P}-lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".55" stop-color="#c9d4df"/><stop offset="1" stop-color="#aebccb"/></linearGradient></defs>`;
   return {
     svg: defs + out.join('') + tagSvg,
     viewBox: `${(x0 - pad).toFixed(0)} ${(top - pad).toFixed(0)} ${(x1 - x0 + pad * 2).toFixed(0)} ${(y1 - top + pad * 2).toFixed(0)}`,

@@ -1,37 +1,12 @@
 /*
- * 홈 전용 그림 3개 (서버에서 그림)
- *   Lifecycle   — 배터리 생애 6단계, 단계마다 주제 링크 (영상 대신)
+ * 홈 전용 그림 2개 (서버에서 그림)
  *   SohGauge    — 잔존용량 눈금: 어느 길로 보낼지의 대략적 기준 (조사자 판단 예시)
  *   WasteBlocks — 2023 실적 vs 2030 전망을 같은 크기 블록으로 비교
  */
 import Link from 'next/link';
-import { topicBySlug } from '@/data/topics';
 import { statByKey } from '@/data/stats';
 import EvidenceTag from '@/components/EvidenceTag';
 import s from './home.module.css';
-
-export function Lifecycle({ steps }: { steps: { n: number; label: string; slug: string }[] }) {
-  return (
-    <div className={s.life}>
-      <p className={s.figLabel}>배터리의 생애 — 단계를 누르면 관련 주제로</p>
-      <ol className={s.lifeList}>
-        {steps.map((st) => {
-          const t = topicBySlug(st.slug)!;
-          return (
-            <li key={st.n} style={{ ['--c' as string]: `var(--grp-${t.group})` }}>
-              <Link href={`/topics/${t.slug}`}>
-                <span className={s.lifeN}>{st.n}</span>
-                <span className={s.lifeL}>{st.label}</span>
-                <span className={s.lifeT}>{t.no} {t.title}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-      <p className={s.lifeBack} aria-hidden="true">↺ 회수한 소재는 다시 1 제조로</p>
-    </div>
-  );
-}
 
 const BANDS = [
   { from: 0, to: 60, name: '재활용', sub: '원료로', slug: 'recycling', fill: '#e7e9ed' },

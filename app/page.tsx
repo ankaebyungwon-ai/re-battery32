@@ -1,14 +1,16 @@
 /*
  * 홈 — INTRO · ANATOMY · LAYERS · TOPICS · WHY NOW · ARCHIVE
  * 글은 data/home.tsx, 숫자는 data/stats.ts, 그림은 components/home/*.
- * 영상 · 팩 사진은 아직 없어 직접 그린 그림으로 대신함 (TODO: 영상이 오면 INTRO 에 추가).
+ * INTRO 의 순환 애니메이션(LifeStory)은 실제 설비 사진을 참고해 직접 그린 SVG (lib/lifeScenes.ts).
  */
 import Link from 'next/link';
 import StatCard from '@/components/StatCard';
 import PackAnatomy from '@/components/home/PackAnatomy';
 import TopicCards from '@/components/home/TopicCards';
 import SectionNav from '@/components/home/SectionNav';
-import { Lifecycle, SohGauge, WasteBlocks } from '@/components/home/Figures';
+import { SohGauge, WasteBlocks } from '@/components/home/Figures';
+import LifeStory from '@/components/home/LifeStory';
+import { SCENE_DUR } from '@/lib/lifeScenes';
 import { drawPack } from '@/lib/pack';
 import { GROUPS, TOPICS, topicsIn } from '@/data/topics';
 import { REFERENCES } from '@/data/references';
@@ -45,11 +47,13 @@ export default function Home() {
           <h1 id="h-intro" style={{ marginTop: 10 }}>버려진 배터리를 다시 자원으로</h1>
           <p className="lead">재제조부터 분해를 고려한 설계까지, 다 쓴 전기차 배터리가 갈 수 있는 길을 열네 가지 주제로 정리했습니다. 모든 수치에는 출처를 달았습니다.</p>
           <div className={s.introGrid}>
-            <Lifecycle steps={LIFE} />
-            <SohGauge />
-            <div className={s.introStats}>
-              <StatCard statKey="waste-2030" />
-              <StatCard statKey="topics"><p>처리 경로 4 · 지원 기술 6 · 평가 3 · 설계 1</p></StatCard>
+            <LifeStory steps={LIFE} dur={SCENE_DUR} />
+            <div className={s.introSide}>
+              <SohGauge />
+              <div className={s.introStats}>
+                <StatCard statKey="waste-2030" />
+                <StatCard statKey="topics"><p>처리 경로 4 · 지원 기술 6 · 평가 3 · 설계 1</p></StatCard>
+              </div>
             </div>
           </div>
         </div>

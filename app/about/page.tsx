@@ -136,7 +136,7 @@ export default function About() {
             <li key={c.v}><span className={s.chip} style={{ background: `var(${c.v})` }} aria-hidden="true" /><b>{c.name}</b><small>{c.from}</small></li>
           ))}
         </ul>
-        <p className="kicker">그림과 도해는 모두 코드(SVG)로 직접 그렸습니다. AI로 만든 이미지, 외부 3D 모델, 웹에서 가져온 사진, 기업 로고는 쓰지 않았습니다. 배터리팩 그림은 특정 제조사 제품이 아닌 예시입니다.</p>
+        <p className="kicker">그림과 도해는 모두 코드(SVG)로 직접 그렸습니다. 홈의 순환 애니메이션은 실제 해체 · 파쇄 · 제련 설비 사진을 참고해 그렸고, AI로 만든 이미지와 기업 로고는 쓰지 않았습니다. 배터리팩 그림은 특정 제조사 제품이 아닌 예시입니다.</p>
         <h3 className={s.corrHead}>고지</h3>
         <p className={s.notice}>학생 과제물 · 비영리 교육 목적입니다. 언급된 기업과 관련이 없으며, 기업명은 사실 서술에만 썼습니다. 수치의 출처는 각 페이지 아래 &lsquo;이 페이지의 근거&rsquo;와 <Link href="/references">참고문헌</Link>에 있고, 기업 발표 수치는 회사의 자체 발표 기준입니다. 이 사이트의 내용은 실제 배터리를 다루는 안내가 아닙니다. 사용후 배터리는 감전 · 화재 위험이 있으니 직접 분해하지 마세요.</p>
       </div></section>

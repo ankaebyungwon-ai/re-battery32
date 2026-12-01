@@ -8,12 +8,13 @@ import type { PartKey } from '@/lib/pack';
 
 /* INTRO — 배터리의 생애 6단계 (각 단계는 해당 주제로 이어짐) */
 export const LIFE = [
-  { n: 1, label: '제조', slug: 'design-for-disassembly' },
-  { n: 2, label: '사용', slug: 'traceability' },
-  { n: 3, label: '진단', slug: 'soh-diagnosis' },
-  { n: 4, label: '재사용', slug: 'reuse' },
-  { n: 5, label: '해체 · 파쇄', slug: 'automated-disassembly' },
-  { n: 6, label: '소재 회수', slug: 'recycling' },
+  { n: 1, label: '사용 · 충전', slug: 'traceability', story: '전기차는 충전과 주행을 수없이 거듭합니다. 그동안 남은 성능(SOH)이 조금씩 줄고, 그 기록이 배터리 이력으로 남습니다.' },
+  { n: 2, label: '회수 · 진단', slug: 'soh-diagnosis', story: '차에서 떼어 낸 팩을 검사 장비에 연결해 남은 성능을 잽니다. 결과에 따라 재제조 · 재사용 · 재활용 가운데 갈 길이 정해집니다.' },
+  { n: 3, label: '재사용', slug: 'reuse', story: '차에는 부족해도 에너지 저장 장치(ESS)에는 충분한 배터리는 컨테이너형 ESS에서 두 번째 삶을 삽니다. 낮에 태양광 전기를 모아 두었다가 밤에 내보냅니다.' },
+  { n: 4, label: '방전 · 해체', slug: 'automated-disassembly', story: '더 쓸 수 없는 팩은 남은 전기를 빼고, 덮개와 고정 볼트를 풀어 모듈을 하나씩 꺼냅니다. 이 일을 로봇에 맡기려는 연구가 이어지고 있습니다.' },
+  { n: 5, label: '파쇄 · 분리', slug: 'byproduct-recovery', story: '모듈을 잘게 부수고 체로 걸러 알루미늄 · 구리 조각과 검은 가루(블랙매스)로 나눕니다. 전해액 · 흑연 같은 부산물을 어떻게 모을지도 이 단계의 과제입니다.' },
+  { n: 6, label: '소재 회수', slug: 'recycling', story: '블랙매스를 산에 녹이고 금속별로 나눠 황산니켈 · 황산코발트 · 황산망간 · 탄산리튬 같은 원료로 되찾습니다.' },
+  { n: 7, label: '새 배터리', slug: 'design-for-disassembly', story: '되찾은 원료로 양극재를 만들고 새 셀과 팩을 조립합니다. 처음부터 떼기 쉽게 설계하면 다음 순환이 쉬워집니다.' },
 ];
 
 /* ANATOMY — 부위 4곳 */
