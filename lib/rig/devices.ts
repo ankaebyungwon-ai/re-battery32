@@ -160,7 +160,7 @@ export function essSite(k: Kit): Device {
   o += lead([[282, 10, 1], [282, -80, 1], [330, -80, 1]]);
   o += house(k, 330, -112);
   o += pcs(k, 262, 10);
-  const under = '<rect class="ls-sky" x="0" y="0" width="800" height="450" fill="#0b1730"/>'
+  const under = '<rect class="ls-sky" x="-120" y="-20" width="1040" height="490" fill="#0b1730"/>'
     + '<g class="ls-sun"><circle cx="560" cy="70" r="18" fill="#e9a23b"/></g>'
     + '<path class="ls-moon" d="M570 50 a18 18 0 1 0 16 25 a14 14 0 1 1 -16 -25z" fill="#9aa3ae"/>';
   return { under, body: o, labels: [
