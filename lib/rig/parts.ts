@@ -112,7 +112,7 @@ export function stairs(k: Kit, x0: number, x1: number, y0: number, y1: number, h
 /* 신호등(적 · 황 · 녹) — 녹색이 깜박인다 */
 export function stackLight(k: Kit, x: number, y: number, z: number) {
   let o = k.path([[x, y, z], [x, y, z + 14]], '#5f6873', 2);
-  o += k.cyl(x, y, z + 14, 5, 3.4, '#3fae6e', '#7fd39f', 'class="ls-blink-on"') + k.cyl(x, y, z + 19, 5, 3.4, '#e6b800', '#f3d66a', 'opacity=".55"') + k.cyl(x, y, z + 24, 5, 3.4, '#d62f2f', '#f07c7c', 'opacity=".45"');
+  o += `<g class="ls-blink-on">${k.cyl(x, y, z + 14, 5, 3.4, '#3fae6e', '#7fd39f')}</g>` + k.cyl(x, y, z + 19, 5, 3.4, '#e6b800', '#f3d66a', 'opacity=".55"') + k.cyl(x, y, z + 24, 5, 3.4, '#d62f2f', '#f07c7c', 'opacity=".45"');
   return o;
 }
 
