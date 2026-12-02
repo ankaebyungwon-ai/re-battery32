@@ -1,6 +1,6 @@
 /*
  * 주제 상세 — 14쪽이 같은 틀 (프롬프트 2-3)
- * 빵부스러기 · 위 이전/다음 → 히어로(번호 · 묶음 · 위치 · h1 · 요약 · 도입 · 칩 3개)
+ * 빵부스러기 · 위 이전/다음 → 히어로(왼쪽: 번호 · 묶음 · 위치 · h1 · 요약 · 도입 / 오른쪽: 장치 그림 + 도면 표제란)
  * → 요약 숫자 3개 + 등급 범례 → [목차 | 본문 섹션 5–6개] → 이 페이지의 근거 → 이어 읽기 → 아래 이전/다음
  * 글은 content/topics/<slug>.tsx. 아직 없는 주제는 틀의 머리만 보이고 '준비 중' 표시.
  */
@@ -13,6 +13,8 @@ import PrevNext from '@/components/PrevNext';
 import StatCard from '@/components/StatCard';
 import { TierLegend } from '@/components/EvidenceTag';
 import TopicToc from '@/components/TopicToc';
+import DepthMeter from '@/components/DepthMeter';
+import { topicArtName } from '@/lib/topicArt';
 import RefList from '@/components/RefList';
 import { TOPICS, groupOf, topicBySlug } from '@/data/topics';
 import { POLICY } from '@/data/stats';
@@ -50,21 +52,36 @@ export default async function TopicPage({ params }: Props) {
           <Breadcrumb items={[{ label: '주제 한눈에', href: '/topics' }, { label: g.ko, href: `/topics#${g.id}` }, { label: `${t.no} ${t.title}` }]} />
           <PrevNext slug={t.slug} variant="mini" />
         </div>
-        <p className={s.eyebrow}>
-          <span className="mono">{t.no}</span> {g.ko}
-          {c && <span className={s.pos}>· {c.position}</span>}
-          <span className={s.en}>{t.en}</span>
-        </p>
-        <h1>{t.title}</h1>
-        <p className={s.tagline}>{t.tagline}</p>
-        {c && <div className={s.intro}>{c.intro}</div>}
-        {c && (
-          <ul className={s.chips} aria-label="이 페이지 정보">
-            <li><span>조사 비중</span>{t.depth}</li>
-            <li><span>인용</span>학술 문헌 {c.refs.length}편{c.policy.length > 0 && ` · 그 밖의 자료 ${c.policy.length}건`}</li>
-            <li><span>기준 시점</span>{ym(c.asOf)}</li>
-          </ul>
-        )}
+        <div className={s.hero}>
+          <div className={s.heroText}>
+            {/* 큰 번호를 옅게 깔아 14개 중 몇 번째인지 먼저 보이게 */}
+            <span className={s.bigNo} aria-hidden="true">{t.no}</span>
+            <p className={s.eyebrow}>
+              <span className="mono">{t.no}</span> {g.ko}
+              {c && <span className={s.pos}>· {c.position}</span>}
+              <span className={s.en}>{t.en}</span>
+            </p>
+            <h1>{t.title}</h1>
+            <p className={s.tagline}>{t.tagline}</p>
+            {c && <div className={s.intro}>{c.intro}</div>}
+          </div>
+
+          {/* 도면 표제란: 이 페이지가 무엇인지 · 근거의 성격 · 기준 시점 */}
+          <aside className={s.block} aria-label="이 페이지 정보">
+            <figure className={s.art}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 빌드 때 만든 정적 SVG (/topic-art) */}
+              <img src={`/topic-art/${t.slug}`} alt="" width={800} height={450} decoding="async" />
+              <figcaption>그림: {topicArtName(t.slug)} — 개념 그림, 축척 아님</figcaption>
+            </figure>
+            <dl className={s.tb}>
+              <div><dt>번호</dt><dd className="mono">{t.no} / {TOPICS.length}</dd></div>
+              <div><dt>묶음</dt><dd><span className={s.gl}>{g.letter}</span> {g.ko}</dd></div>
+              <div><dt>조사 깊이</dt><dd><DepthMeter depth={t.depth} /></dd></div>
+              <div><dt>기준 시점</dt><dd>{ym(c?.asOf ?? t.asOf)}</dd></div>
+              {c && <div className={s.wide}><dt>인용</dt><dd>학술 문헌 <b>{c.refs.length}</b>편{c.policy.length > 0 && <> · 그 밖의 자료 <b>{c.policy.length}</b>건</>}</dd></div>}
+            </dl>
+          </aside>
+        </div>
       </div></header>
 
       {!c ? (

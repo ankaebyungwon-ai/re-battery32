@@ -1,13 +1,42 @@
 .group h2 { margin-top: 4px; }
+/* 묶음 머리: 큰 묶음 글자(외곽선) + 영문 · 범위 · 제목 · 질문 */
+.ghead { display: flex; gap: clamp(14px, 2.4vw, 28px); align-items: center; }
+.bigLetter { flex: none; font: 700 clamp(64px, 9vw, 112px)/.8 var(--font-mono); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -0.04em; }
 .meta { font: 600 13px var(--font-mono); letter-spacing: 0.06em; color: var(--mute); }
 .letter { color: var(--c); }
 .q { margin-top: 6px; color: var(--ink-2); }
-.list { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.list a { display: flex; gap: 16px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 52px; }
-.list a:hover b { text-decoration: underline; }
-.no { color: var(--c); font-weight: 600; font-size: 15px; flex: none; width: 2.2em; }
-.list b { font-size: 17px; }
-.list small { display: block; color: var(--mute); font-size: 14.5px; margin-top: 2px; }
+
+/* 주제 한 줄 = 부품표의 한 행 */
+.list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 2px solid var(--ink); }
+.list li { border-bottom: 1px solid var(--line); }
+.list a { position: relative; display: grid; grid-template-columns: 3.2em minmax(0, 1fr) minmax(150px, 220px) 150px 24px; gap: 18px; align-items: center; padding: 16px 12px 16px 14px; color: var(--ink); text-decoration: none; transition: background-color .2s ease; }
+.list a::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); transform: scaleY(0); transform-origin: 50% 0; transition: transform .25s cubic-bezier(.16, .84, .3, 1); }
+.list a:hover, .list a:focus-visible { background: color-mix(in srgb, var(--c) 6%, #fff); }
+.list a:hover::before, .list a:focus-visible::before { transform: none; }
+.no { color: var(--c); font-weight: 600; font-size: 26px; line-height: 1; }
+.what b { font-size: 18px; }
+.en { font: 500 12.5px var(--font-mono); color: var(--mute); letter-spacing: 0.02em; }
+.list small { display: block; color: var(--ink-2); font-size: 14.5px; margin-top: 3px; }
+.key { display: grid; gap: 2px; min-width: 0; }
+.keyV { font: 700 21px/1.15 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.keyL { font-size: 12.5px; color: var(--mute); line-height: 1.35; }
+.arrow { font-size: 18px; color: var(--mute); transition: transform .25s cubic-bezier(.16, .84, .3, 1), color .2s; }
+.list a:hover .arrow, .list a:focus-visible .arrow { transform: translateX(5px); color: var(--c); }
+.list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 페이지가 열릴 때 줄이 위에서부터 차례로 (1초 안에 끝나 캡처 · 인쇄에는 최종 모습. 동작 줄이기면 globals.css 가 끈다) */
+.list li { animation: rowIn .45s cubic-bezier(.16, .84, .3, 1) calc(var(--i, 0) * 55ms + 80ms) both; }
+@media print { .list li { animation: none; } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(14px); } }
+
+@media (max-width: 899px) {
+  .list a { grid-template-columns: 2.6em minmax(0, 1fr) 20px; gap: 10px 14px; }
+  .key, .meterCol { grid-column: 2; }
+  .arrow { grid-column: 3; grid-row: 1; }
+  .no { font-size: 22px; align-self: start; padding-top: 2px; }
+  .key { grid-row: 2; }
+  .meterCol { grid-row: 3; }
+}
 
 /* 조사의 깊이 */
 .tablewrap { overflow-x: auto; position: relative; }

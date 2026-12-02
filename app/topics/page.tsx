@@ -1,10 +1,14 @@
 /*
  * 14개 주제 한눈에 — 묶음 4개에 각각 id(paths · support · evaluation · design)
  * 메뉴의 '평가 · 설계'는 #evaluation 으로 오고, 설계 묶음이 바로 아래 이어진다.
+ * 한 줄 = 도면 부품표처럼: 번호 | 제목 · 영문 · 한 줄 요약 | 핵심 숫자(주제 페이지 요약의 첫 숫자 + 근거 표식) | 조사 깊이 · 문헌 수 | →
+ * 묶음 색(--c)은 큰 묶음 글자 · 줄 왼쪽 띠 · 번호 · 깊이 막대에 쓴다.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
+import DepthMeter from '@/components/DepthMeter';
+import EvidenceTag from '@/components/EvidenceTag';
 import { DEPTHS, GROUPS, TOPICS, topicsIn } from '@/data/topics';
 import { CONTENT } from '@/content/topics';
 import s from './topics.module.css';
@@ -30,18 +34,35 @@ export default function Topics() {
       {GROUPS.map((g) => (
         <section key={g.id} id={g.id} className={`section ${s.group}`} style={{ ['--c' as string]: `var(--grp-${g.id})` }} aria-labelledby={`h-${g.id}`}>
           <div className="wrap">
-            <p className={s.meta}><span className={s.letter}>{g.letter}</span> {g.en} · <span className="mono">{g.range}</span></p>
-            <h2 id={`h-${g.id}`}>{g.ko}</h2>
-            <p className={s.q}>{g.question}</p>
+            <div className={s.ghead}>
+              <span className={s.bigLetter} aria-hidden="true">{g.letter}</span>
+              <div>
+                <p className={s.meta}><span className={s.letter}>{g.letter}</span> {g.en} · <span className="mono">{g.range}</span></p>
+                <h2 id={`h-${g.id}`}>{g.ko}</h2>
+                <p className={s.q}>{g.question}</p>
+              </div>
+            </div>
             <ol className={s.list}>
-              {topicsIn(g.id).map((t) => (
-                <li key={t.slug}>
-                  <Link href={`/topics/${t.slug}`}>
-                    <span className={`mono ${s.no}`}>{t.no}</span>
-                    <span><b>{t.title}</b><small>{t.tagline}</small></span>
-                  </Link>
-                </li>
-              ))}
+              {topicsIn(g.id).map((t, i) => {
+                const c = CONTENT[t.slug];
+                const key = c?.stats[0];
+                return (
+                  <li key={t.slug} style={{ ['--i' as string]: i }}>
+                    <Link href={`/topics/${t.slug}`}>
+                      <span className={`mono ${s.no}`}>{t.no}</span>
+                      <span className={s.what}><b>{t.title}</b> <span className={s.en}>{t.en}</span><small>{t.tagline}</small></span>
+                      {key && (
+                        <span className={s.key}>
+                          <span className={s.keyV}>{key.value} <EvidenceTag tier={key.tier} /></span>
+                          <span className={s.keyL}>{key.label}</span>
+                        </span>
+                      )}
+                      <span className={s.meterCol}><DepthMeter depth={t.depth} note={c ? `문헌 ${c.refs.length}` : undefined} /></span>
+                      <span className={s.arrow} aria-hidden="true">→</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>

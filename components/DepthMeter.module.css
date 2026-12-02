@@ -1,0 +1,6 @@
+.meter { display: inline-flex; flex-direction: column; gap: 5px; }
+.cells { display: inline-flex; gap: 2px; }
+.cells i { width: 12px; height: 6px; background: var(--line); }
+.cells i[data-on='true'] { background: var(--c, var(--ink)); }
+.label { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.note { font-weight: 500; color: var(--mute); }
