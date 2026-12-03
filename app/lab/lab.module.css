@@ -1,4 +1,21 @@
 .kicker { margin-top: 20px; }
+
+/* 실험실 목록 — 대표 그림 + 설명 */
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.card { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 28px; align-items: center; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.thumb { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef1f4; aspect-ratio: 16 / 10; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.card:hover .thumb img { transform: scale(1.03); }
+.thumbTag { position: absolute; right: 12px; top: 12px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 5px; }
+.cardBody h2 { font-size: clamp(24px, 2.4vw, 30px); margin: 6px 0 10px; }
+.cardBody h2 a { color: var(--ink); text-decoration: none; }
+.cardBody h2 a:hover { color: var(--navy); text-decoration: underline; }
+.cardText { color: var(--ink-2); max-width: 60ch; }
+.chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.chips li { border: 1px solid #c9ced6; border-radius: 999px; padding: 3px 10px; color: var(--ink-2); }
+.card .go { margin-top: 14px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .card:hover .thumb img { transform: none; } }
+@media (max-width: 760px) { .card { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .item { padding: 18px 0; border-bottom: 1px solid var(--line); }
 .item h2 { font-size: 22px; margin: 4px 0 6px; }

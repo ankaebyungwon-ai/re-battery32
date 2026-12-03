@@ -135,7 +135,7 @@ export default function Home() {
               { href: '/topics', t: '주제 한눈에', d: '네 묶음 · 14개 주제와 조사의 깊이' },
               { href: '/about', t: '사이트 소개', d: '왜 이 연구를 했는지, 근거 등급을 어떻게 매겼는지' },
               { href: '/references', t: `참고문헌 ${REFERENCES.length}편`, d: 'DOI · PMID · KCI 로 하나씩 확인한 목록' },
-              { href: '/lab', t: '실험실', d: '가상 ESP32 로 BMS 보호 회로 돌려 보기' },
+              { href: '/lab', t: '실험실', d: 'BMS 보호 회로 돌려 보기 · 보드 3D 작업대' },
             ].map((a) => (
               <li key={a.href}><Link href={a.href}><span className={s.archT}>{a.t}</span><span className={s.archD}>{a.d}</span><span className={s.archArrow} aria-hidden="true">→</span></Link></li>
             ))}

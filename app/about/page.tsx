@@ -126,6 +126,7 @@ export default function About() {
           <li>모든 페이지는 빌드할 때 미리 만들어 둡니다(정적 생성). 서버 · 데이터베이스 · 로그인 · 추적기 · 쿠키가 없습니다.</li>
           <li>글꼴(Pretendard · IBM Plex Mono)과 3D 표시 라이브러리(three.js)는 사이트 안에 담아 외부 서버에 기대지 않습니다.</li>
           <li>실험실의 <Link href="/lab/virtual-esp32">LAB 02 가상 ESP32 실험대</Link>는 따로 만든 실습 사이트를 옮겨 오고 디자인만 이 사이트에 맞췄습니다.</li>
+          <li><Link href="/lab/boards">LAB 03 보드 작업대</Link>는 Robotics Lab(보드 8종 3D 실습)의 구성을 참고해 새로 만들었습니다. 보드 모델은 사진이나 3D 파일 없이 코드로 그렸고, 미션은 이 사이트의 BMS 주제에 맞췄습니다.</li>
         </ul>
       </div></section>
 

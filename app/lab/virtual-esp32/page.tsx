@@ -19,7 +19,6 @@ const BASE = '/lab/esp32';
 const DOORS = [
   { href: `${BASE}/index.html`, no: '1', title: '3D 조립 · 실험', body: '브레드보드 2장과 ESP32 위에 부품을 한 단계씩 꽂아 BMS를 만들고, 내장 시뮬레이터로 부하를 켜고 온도를 올려 판정과 차단을 확인합니다.', note: '조립 10단계 + 부품 준비 · 점검 · 코드 · 실험' },
   { href: `${BASE}/sensors.html`, no: '2', title: '센서 40종', body: '센서 키트의 1~40번 모듈마다 가상 신호를 만들고, 잡음과 고장(단선 · 단락 · 값 멈춤)을 넣어 판정이 어떻게 바뀌는지 봅니다. 예제 코드와 예시 회로가 함께 있습니다.', note: '예제 코드 80개(40종 × Uno · ESP32)' },
-  { href: `${BASE}/sandbox.html`, no: '3', title: '가상 실험실', body: '센서를 여러 개 꽂고 빼면 ESP32 핀과 브레드보드 자리가 자동으로 정해지고, 꽂힌 센서 전부를 한꺼번에 시뮬레이션합니다.', note: '핀 배치표 · 배선표 · 준비물 자동 작성' },
 ];
 
 /* 펌웨어 config.h 의 4단계 판정 값 (public/lab/esp32/lab.js 에 든 펌웨어 원문과 같음) */
@@ -43,7 +42,7 @@ export default function VirtualEsp32() {
 
       <section className="section" aria-labelledby="h-doors">
         <div className="wrap">
-          <h2 id="h-doors">세 가지 화면</h2>
+          <h2 id="h-doors">두 가지 화면</h2>
           <ol className={s.doors}>
             {DOORS.map((d) => (
               <li key={d.href}>
@@ -56,6 +55,7 @@ export default function VirtualEsp32() {
               </li>
             ))}
           </ol>
+          <p className="kicker">센서를 여러 개 꽂고 핀을 직접 정해 보는 연습은 <Link href="/lab/boards">LAB 03 보드 작업대</Link>의 자유 배선에서 할 수 있습니다. 이 센서 40종 정의를 그대로 쓰고, 같은 온도 기준(32 · 38 · 45 °C)으로 판정과 차단을 배선부터 해 보는 미션도 있습니다.</p>
         </div>
       </section>
 
