@@ -9,6 +9,7 @@ import Figure from '@/components/Figure';
 import { BarChart, Flow } from '@/components/figures/common';
 import { WasteBlocks } from '@/components/home/Figures';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const supplyChain: TopicContent = {
   description: '폐배터리를 ‘도시 광산’으로 보는 공급망 · 자원안보 관점. 핵심 광물 수요가 얼마나 늘고, 재활용이 그 가운데 얼마를 채울 수 있으며, 원료가 국경을 넘는 문제와 한국의 위치를 문헌으로 정리합니다.',
@@ -40,7 +41,7 @@ const supplyChain: TopicContent = {
       title: '수요는 수십 배로 늘어난다',
       body: (
         <>
-          <p>전기차 보급과 배터리 화학의 변화를 함께 고려해 2050년까지의 배터리 원료 수요를 계산한 연구가 있습니다. 니켈 · 코발트 · 망간 양극(NCM)이 주류인 시나리오에서는 2020년 대비 수요가 수십 배 늘었습니다<Cite id={40} />.</p>
+          <p>전기차 보급과 배터리 화학의 변화를 함께 고려해 2050년까지의 배터리 원료 수요를 계산한 연구가 있습니다. 니켈 · 코발트 · 망간 양극(<Term id="ncm-lfp">NCM</Term>)이 주류인 시나리오에서는 2020년 대비 수요가 수십 배 늘었습니다<Cite id={40} />.</p>
           <Figure n={1} cite={[40]} caption={<>2020→2050년 배터리 원료 수요 증가 배수(NCM 중심 시나리오). 막대는 범위의 아래쪽 값으로 그렸습니다. 불확실성이 큽니다.</>}>
             <BarChart unit="2020년 대비 배수" max={32} ticks={[10, 20, 30]} labelW={130} bars={[
               { label: '니켈', value: 28, note: '28–31배', tone: 'accent' },
@@ -92,7 +93,7 @@ const supplyChain: TopicContent = {
       title: '원료는 국경을 넘어 빠져나간다',
       body: (
         <>
-          <p>재활용 원료가 있어도 그것을 다시 배터리 소재로 만들 공장이 없으면 원료는 다른 나라로 나갑니다. EU 재생원료 규정을 분석한 연구는 EU 밖의 생산자 · 재활용 업체가 얽혀 있어, 규정이 역내 재활용을 제대로 자극하지 못할 수 있다고 지적했습니다<Cite id={8} />.</p>
+          <p>재활용 원료가 있어도 그것을 다시 배터리 소재로 만들 공장이 없으면 원료는 다른 나라로 나갑니다. EU <Term id="recycled-content">재생원료</Term> 규정을 분석한 연구는 EU 밖의 생산자 · 재활용 업체가 얽혀 있어, 규정이 역내 재활용을 제대로 자극하지 못할 수 있다고 지적했습니다<Cite id={8} />.</p>
           <Figure n={4} concept cite={[8]} caption={<>재활용 원료의 흐름. 양극재 생산 능력이 없으면 회수한 금속이 역내에서 다시 쓰이지 못하고 빠져나갑니다. 연구<Cite id={8} />의 논지를 그림으로 옮겼습니다.</>}>
             <Flow label="재활용 원료의 흐름" items={[
               { title: '폐배터리 수거' },
@@ -101,7 +102,7 @@ const supplyChain: TopicContent = {
               { title: '새 배터리', sub: '재생원료 함량 충족' },
             ]} />
           </Figure>
-          <p>연구진은 역내 양극재 생산 능력을 갖추는 것이 재활용 목표 달성의 핵심 연결 고리라고 보았습니다<Cite id={8} />. 상류 원료 공급이 막혔을 때 전기차 배터리 공급망이 얼마나 버티는지를 평가한 연구도 있습니다<Cite id={17} />. 재생원료 목표 자체가 순환을 해칠 수 있다는 분석은 <Link href="/topics/certification">10 재생원료 인증</Link>에서 다뤘습니다<Cite id={24} />.</p>
+          <p>연구진은 역내 <Term id="cathode">양극재</Term> 생산 능력을 갖추는 것이 재활용 목표 달성의 핵심 연결 고리라고 보았습니다<Cite id={8} />. 상류 원료 공급이 막혔을 때 전기차 배터리 공급망이 얼마나 버티는지를 평가한 연구도 있습니다<Cite id={17} />. 재생원료 목표 자체가 순환을 해칠 수 있다는 분석은 <Link href="/topics/certification">10 재생원료 인증</Link>에서 다뤘습니다<Cite id={24} />.</p>
         </>
       ),
     },
@@ -119,6 +120,18 @@ const supplyChain: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      '최신 수출입 통계와 광물별 가격 전망은 다루지 않았습니다.',
+    ],
+    simplified: [
+      '‘28–31배’ 같은 수요 전망은 시나리오(NCM 중심 등)에 따라 크게 달라집니다.',
+    ],
+    assumed: [
+      '국내 문헌(62 · 64 · 71)과 2 · 17번 문헌은 제목이 다루는 범위의 서술만 인용했습니다.',
+    ],
+  },
   refs: [2, 8, 12, 17, 20, 24, 37, 40, 62, 64, 71],
   policy: ['P1'],
 };

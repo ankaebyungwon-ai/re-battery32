@@ -103,7 +103,7 @@ export default async function TopicPage({ params }: Props) {
 
           {/* 목차 | 본문 */}
           <div className={`wrap ${s.body}`}>
-            <aside className={s.aside}><TopicToc items={[...c.sections.map((x) => ({ id: x.id, title: x.title })), { id: 'evidence', title: '이 페이지의 근거' }]} /></aside>
+            <aside className={s.aside}><TopicToc items={[...c.sections.map((x) => ({ id: x.id, title: x.title })), { id: 'limits', title: '이 페이지의 한계' }, { id: 'evidence', title: '이 페이지의 근거' }]} /></aside>
             <div className={s.main}>
               {c.sections.map((sec, i) => (
                 <section key={sec.id} id={sec.id} className={s.sec} aria-labelledby={`h-${sec.id}`}>
@@ -111,6 +111,20 @@ export default async function TopicPage({ params }: Props) {
                   <div className={s.prose}>{sec.body}</div>
                 </section>
               ))}
+
+              {/* 이 페이지의 한계 — 다루지 않은 것 · 줄인 것 · 가정 */}
+              <section id="limits" className={`${s.sec} ${s.limits}`} aria-labelledby="h-limits">
+                <h2 id="h-limits"><span className={s.secN}>!</span>이 페이지의 한계</h2>
+                <p className={s.evNote}>이 페이지의 숫자는 논문의 초록 · 하이라이트(일부는 본문)와 정책 자료에서 옮겼습니다. 실험이나 계산을 다시 해 보지는 않았습니다.</p>
+                <div className={s.limGrid}>
+                  {([['scope', '다루지 않은 것'], ['simplified', '단순하게 줄인 것'], ['assumed', '가정 · 판단 · 뺀 것']] as const).map(([k, label]) => (
+                    <div key={k} className={s.limCol}>
+                      <h3 className={s.limH}>{label}</h3>
+                      <ul>{c.limits[k].map((x) => <li key={x}>{x}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* 이 페이지의 근거 */}
               <section id="evidence" className={`${s.sec} ${s.evidence}`} aria-labelledby="h-evidence">

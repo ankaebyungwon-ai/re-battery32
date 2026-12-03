@@ -11,6 +11,7 @@ import Figure from '@/components/Figure';
 import { SohStairs } from '@/components/figures/reuse';
 import { BarChart, Flow, Timeline } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 /* 그림 2: 직렬로 이어진 셀 12개 중 혼자 다르게 늙은 셀 하나 (개념 그림) */
 function CellRow() {
@@ -44,7 +45,7 @@ const remanufacturing: TopicContent = {
   stats: [
     {
       value: '−6%', label: '셀만 바꿀 때의 총비용 (팩 교체 대비)', tier: 'academic', refs: [104],
-      body: <p>잔존용량 80%를 교체 시점으로 잡은 모의실험 결과입니다. 70%로 잡으면 정비 횟수가 늘어 오히려 2% 비쌌습니다.</p>,
+      body: <p><Term id="soh">잔존용량</Term> 80%를 교체 시점으로 잡은 모의실험 결과입니다. 70%로 잡으면 정비 횟수가 늘어 오히려 2% 비쌌습니다.</p>,
     },
     {
       value: '1.33년', label: '모듈 해체 로봇 셀의 투자 회수 기간', tier: 'academic', refs: [77],
@@ -133,7 +134,7 @@ const remanufacturing: TopicContent = {
             ]} />
           </Figure>
           <p>잔존용량 80%에서 셀을 바꾸면 총비용이 약 6% 줄고 사이클이 1% 늘었습니다. 70%까지 쓰고 바꾸면 사이클은 3% 늘었지만, 정비 방문이 많아져 비용은 2% 더 들었습니다<Cite id={104} />.</p>
-          <p>연구진은 셀 교체가 현실이 되려면 두 가지 설계 조건, 곧 <b>셀 하나하나를 감시하는 BMS</b>와 <b>고장 난 셀에 쉽게 손이 닿는 구조</b>가 필요하다고 정리했습니다<Cite id={104} />. 이 조건은 <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계</Link>와 이어집니다.</p>
+          <p>연구진은 셀 교체가 현실이 되려면 두 가지 설계 조건, 곧 <b>셀 하나하나를 감시하는 <Term id="bms">BMS</Term></b>와 <b>고장 난 셀에 쉽게 손이 닿는 구조</b>가 필요하다고 정리했습니다<Cite id={104} />. 이 조건은 <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계</Link>와 이어집니다.</p>
         </>
       ),
     },
@@ -175,6 +176,19 @@ const remanufacturing: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '업체별 재제조 공정 · 비용 · 품질 보증 조건의 실제 사례는 다루지 않았습니다.',
+      '차종 · 팩 구조에 따라 해체 순서가 얼마나 다른지는 비교하지 않았습니다. 기존 글의 ‘PHEV 22단계 · BEV 10단계’는 논문 원문에서 확인하지 못해 뺐습니다.',
+    ],
+    simplified: [
+      '셀 교체의 비용(−6% / +2%)과 사이클(+1% / +3%)은 한 모의실험 연구의 조건에서 나온 값입니다. 다른 팩 · 사용 방식에 그대로 옮길 수 없습니다.',
+    ],
+    assumed: [
+      '세 갈래 계단 그림의 경계(80% · 60%)는 이해를 돕는 어림값입니다(조사자 판단).',
+      '재제조사업자 등록 절차는 시행 전 법률 해설 기준이라, 하위법령이 나오면 달라질 수 있습니다.',
+    ],
+  },
   refs: [77, 78, 79, 92, 103, 104, 105, 106],
   policy: ['P1'],
 };

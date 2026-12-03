@@ -9,6 +9,7 @@ import PolicyCite from '@/components/PolicyCite';
 import Figure from '@/components/Figure';
 import { BarChart, Flow, Timeline } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const certification: TopicContent = {
   description: '새 배터리에 재활용 원료가 얼마나 들어갔는지 정하고 증명하는 재생원료 인증. EU 함량 목표, 목표가 오히려 순환을 해칠 수 있다는 분석, 함량을 검증하는 방법, 한국의 준비를 문헌으로 정리합니다.',
@@ -86,7 +87,7 @@ const certification: TopicContent = {
               { label: '니켈', value: 124.9, tone: 'accent' },
             ]} />
           </Figure>
-          <p>2036–2040년에는 리튬 31.3% · 코발트 40.5% · 니켈 72.7%로 내려가지만, 연구진은 핵심이 수거율보다 <b>EU 안의 양극재 생산 능력</b>이라고 짚었습니다. 회수한 금속을 다시 배터리 소재로 만들 공장이 없으면, 원료는 국경을 넘어 빠져나갑니다<Cite id={8} />.</p>
+          <p>2036–2040년에는 리튬 31.3% · 코발트 40.5% · 니켈 72.7%로 내려가지만, 연구진은 핵심이 수거율보다 <b>EU 안의 <Term id="cathode">양극재</Term> 생산 능력</b>이라고 짚었습니다. 회수한 금속을 다시 배터리 소재로 만들 공장이 없으면, 원료는 국경을 넘어 빠져나갑니다<Cite id={8} />.</p>
           <p>다른 연구는 단기적으로는 공장이 처음 가동될 때 나오는 제조 스크랩이, 장기적으로는 은퇴 배터리가 재생원료의 주된 공급원이라고 보았습니다. 니켈 · 리튬은 두 목표를 맞추지만 코발트가 가장 어렵고, 계획된 재사용과 손실 · 수거 개선이 여유를 늘린다는 결론입니다<Cite id={4} />. 미국에 대해 같은 계산을 한 연구는 2030년 코발트 11–12% · 리튬 7–8% · 니켈 10–12%를 현실적인 기준으로 제시했고, 국내 재활용이 중국으로 수출해 재활용하는 것보다 비싸다는 점도 밝혔습니다<Cite id={35} />.</p>
         </>
       ),
@@ -103,9 +104,9 @@ const certification: TopicContent = {
                 <caption className="vh">재생원료 검증 수단</caption>
                 <thead><tr><th scope="col">수단</th><th scope="col">무엇을 증명하나</th><th scope="col">과제</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">블랙매스 성분 분석</th><td>투입 · 회수 금속량 → 재활용 효율</td><td>덜 녹이면 효율이 부풀려짐. 표준 분해 절차 필요<Cite id={18} /></td></tr>
+                  <tr><th scope="row"><Term id="black-mass">블랙매스</Term> 성분 분석</th><td>투입 · 회수 금속량 → 재활용 효율</td><td>덜 녹이면 효율이 부풀려짐. 표준 분해 절차 필요<Cite id={18} /></td></tr>
                   <tr><th scope="row">리튬 동위원소 ‘지문’</th><td>배터리 속 리튬의 출처</td><td>원료와 가공품의 동위원소를 비교하는 새 인증 방법<Cite id={36} /></td></tr>
-                  <tr><th scope="row">디지털 배터리 여권</th><td>공급망 기록</td><td>재사용 정보는 제공이 어려움 (09 참고)</td></tr>
+                  <tr><th scope="row"><Term id="battery-passport">디지털 배터리 여권</Term></th><td>공급망 기록</td><td>재사용 정보는 제공이 어려움 (09 참고)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -141,7 +142,7 @@ const certification: TopicContent = {
       title: '한국도 인증 제도를 도입한다',
       body: (
         <>
-          <p>한국의 「사용후배터리법」은 재생원료 생산 · 사용 인증과 함유율 목표제를 도입합니다<PolicyCite id="P1" />. EU 규정을 분석하고 한국의 대응을 정리한 연구<Cite id={58} />, 재사용 · 재활용 촉진을 위한 법제 개선 방향을 다룬 연구<Cite id={55} />, 사용후 배터리 활용 산업 육성 정책을 제안한 연구<Cite id={74} />가 그 배경입니다.</p>
+          <p>한국의 「<Term id="battery-act">사용후배터리법</Term>」은 재생원료 생산 · 사용 인증과 함유율 목표제를 도입합니다<PolicyCite id="P1" />. EU 규정을 분석하고 한국의 대응을 정리한 연구<Cite id={58} />, 재사용 · 재활용 촉진을 위한 법제 개선 방향을 다룬 연구<Cite id={55} />, 사용후 배터리 활용 산업 육성 정책을 제안한 연구<Cite id={74} />가 그 배경입니다.</p>
           <Figure n={6} cite={[58]} caption={<>한국과 EU의 재생원료 제도 일정. 한국은 법률 해설<PolicyCite id="P1" />, EU는 규정 요약<PolicyCite id="P3" /> 기준입니다.</>}>
             <Timeline items={[
               { when: '2027.5.27', title: '한국 「사용후배터리법」 시행', body: <>재생원료 생산 인증 · 사용 여부와 함유율 인증 · 함유율 목표제 도입<PolicyCite id="P1" /></> },
@@ -154,6 +155,19 @@ const certification: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      '재생원료 함량을 계산하는 세부 규칙과 한국 함유율 목표의 구체적 숫자는 다루지 않았습니다.',
+    ],
+    simplified: [
+      '2031년 값은 EU 규정 요약에서, 2036년 값은 논문 초록에서 가져와 출처가 다릅니다.',
+      '‘니켈 수거율 124.9%’는 EU 안에서만 원료를 돌린다고 가정한 모델의 값입니다.',
+    ],
+    assumed: [
+      '일부 국내 문헌(55 · 58 · 74)은 제목이 다루는 범위의 서술만 인용했습니다.',
+    ],
+  },
   refs: [4, 6, 8, 18, 24, 35, 36, 55, 58, 74],
   policy: ['P1', 'P3'],
 };

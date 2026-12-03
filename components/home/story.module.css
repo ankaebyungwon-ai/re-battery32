@@ -42,11 +42,12 @@
 
 /* ── 장면 (lib/lifeScenes.ts 가 그린 SVG) ── */
 /* 장면 전환 — 카메라가 공정을 따라 옆으로 옮겨 가듯 (--dir: 1 앞으로 · -1 뒤로, LifeStory.tsx)
-   idle: 들어올 쪽에 대기(움직임 없이 자리만) · out: 반대쪽으로 빠지며 흐려짐 · on: 대기 자리에서 가운데로 */
-.stage :global(.ls-scene) { opacity: 0; transform-box: view-box; transform-origin: 50% 55%; }
-.stage :global(.ls-scene[data-pos='idle']) { transform: translateX(calc(var(--dir) * 96px)) scale(.97); transition: none; }
-.stage :global(.ls-scene[data-pos='out']) { opacity: 0; transform: translateX(calc(var(--dir) * -96px)) scale(.97); transition: opacity .6s ease-in, transform .95s cubic-bezier(.55, 0, .75, .3); }
-.stage :global(.ls-scene[data-pos='on']) { opacity: 1; transform: none; transition: opacity .7s ease-out .15s, transform 1.2s cubic-bezier(.16, .84, .3, 1); }
+   두 장면이 한 줄로 이어진 띠처럼 화면 너비(800)만큼 함께 밀린다.
+   idle: 들어올 쪽 화면 밖에 대기(숨김) · out: 반대쪽 화면 밖으로 밀려남 · on: 대기 자리에서 가운데로 */
+.stage :global(.ls-scene) { opacity: 0; transform-box: view-box; transform-origin: 50% 50%; }
+.stage :global(.ls-scene[data-pos='idle']) { transform: translateX(calc(var(--dir) * 800px)); transition: none; }
+.stage :global(.ls-scene[data-pos='out']) { opacity: 0; transform: translateX(calc(var(--dir) * -800px)); transition: transform 1.1s cubic-bezier(.65, 0, .35, 1), opacity 0s linear 1.1s; }
+.stage :global(.ls-scene[data-pos='on']) { opacity: 1; transform: none; transition: transform 1.1s cubic-bezier(.65, 0, .35, 1), opacity 0s; }
 .stage :global(.ls-lab) { font: 600 14px var(--font-sans); fill: var(--ink); paint-order: stroke; stroke: #f4f5f7; stroke-width: 5px; stroke-linejoin: round; }
 .stage :global(.ls-stencil) { font: 700 11px var(--font-mono); fill: #f4f6f8; letter-spacing: .08em; }
 .stage :global(.ls-chip rect) { fill: #fff; stroke: #c9ced6; stroke-width: 1.2; }

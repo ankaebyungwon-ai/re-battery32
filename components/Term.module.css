@@ -1,0 +1,30 @@
+/* 용어 말풍선 — 도면의 지시선 메모처럼: 흰 칸 · 검은 테 · 윗줄 굵게 */
+.wrap { display: inline; }
+.btn {
+  display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; cursor: help;
+  text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--mute);
+}
+.btn:hover { text-decoration-color: var(--ink); background: var(--panel); }
+.btn[aria-expanded='true'] { text-decoration-style: solid; text-decoration-color: var(--ink); background: var(--panel); }
+.pop {
+  position: fixed; left: 0; top: 0; z-index: 60;
+  display: grid; gap: 8px; width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px 12px; background: #fff; border: 1.5px solid var(--ink); border-top-width: 4px;
+  box-shadow: 0 10px 28px rgba(17, 18, 20, .14);
+  font-size: 14.5px; line-height: 1.6; font-weight: 400; color: var(--ink-2); text-align: left; white-space: normal;
+  animation: termIn .16s ease-out both;
+}
+@keyframes termIn { from { opacity: 0; transform: translateY(-4px); } }
+.head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; color: var(--ink); }
+.head b { font-size: 16px; }
+.aka { font-size: 12.5px; color: var(--mute); }
+.short { display: block; }
+.sref { font-size: 12px; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.site { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.siteL { font-size: 12px; font-weight: 700; color: var(--ink); }
+.src { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.src a { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.note { display: block; font-size: 13px; color: var(--ink-2); }
+.note > span:first-child { margin-right: 4px; vertical-align: 1px; }
+.more { justify-self: start; font-size: 13px; font-weight: 600; }
+@media print { .pop { display: none; } .btn { text-decoration: none; } }

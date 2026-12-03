@@ -7,6 +7,7 @@ import Cite from '@/components/Cite';
 import Figure from '@/components/Figure';
 import { BarChart, Flow } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const designForDisassembly: TopicContent = {
   description: '처음부터 진단 · 해체 · 재활용하기 쉽게 배터리를 만드는 분해를 고려한 설계. 팩 설계가 해체비를 얼마나 바꾸는지, 무엇이 해체를 어렵게 하는지, 설계 · 데이터 · 시장을 함께 맞추는 법을 문헌으로 정리합니다.',
@@ -109,7 +110,7 @@ const designForDisassembly: TopicContent = {
               { title: '조성별 처리', sub: '직접 재생에 유리' },
             ]} />
           </Figure>
-          <p>지금은 기록이 없어 충방전 곡선 분석(ICA)<Cite id={13} />이나 X선 형광분석(XRF)<Cite id={9} />으로 조성을 추정합니다. 처음부터 정보를 남겨 두면 이 단계가 줄고, 조성을 정확히 나눠야 하는 직접 재생 — 예컨대 전극을 집전체에서 떼어 내며 리튬을 채우는 공정<Cite id={48} /> — 이 쉬워집니다. 배터리 여권은 <Link href="/topics/traceability">09 이력관리</Link>에서 다뤘습니다.</p>
+          <p>지금은 기록이 없어 충방전 곡선 분석(ICA)<Cite id={13} />이나 X선 형광분석(XRF)<Cite id={9} />으로 조성을 추정합니다. 처음부터 정보를 남겨 두면 이 단계가 줄고, 조성을 정확히 나눠야 하는 <Term id="direct-recycling">직접 재생</Term> — 예컨대 전극을 집전체에서 떼어 내며 리튬을 채우는 공정<Cite id={48} /> — 이 쉬워집니다. <Term id="battery-passport">배터리 여권</Term>은 <Link href="/topics/traceability">09 이력관리</Link>에서 다뤘습니다.</p>
         </>
       ),
     },
@@ -131,6 +132,18 @@ const designForDisassembly: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      '제조사의 실제 설계 지침 · 특허와, 최신 팩 구조별 해체 난이도 비교는 다루지 않았습니다.',
+    ],
+    simplified: [
+      '‘최대 75%’ · ‘600%’ · ‘1.33년’은 각각 한 연구의 모델 · 사례 값입니다.',
+    ],
+    assumed: [
+      '일부 문헌(9 · 30 · 64 · 72)은 제목이 다루는 범위의 서술만 인용했습니다.',
+    ],
+  },
   refs: [9, 13, 28, 30, 43, 48, 59, 64, 72, 77, 89, 102, 110],
   policy: [],
 };

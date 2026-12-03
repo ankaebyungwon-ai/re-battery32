@@ -8,6 +8,7 @@ import Cite from '@/components/Cite';
 import Figure from '@/components/Figure';
 import { BarChart, Flow } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 /* 그림 4: 방전 후 전압이 다시 오르는 현상 (개념 그림) */
 function Rebound() {
@@ -32,7 +33,7 @@ const safety: TopicContent = {
   asOf: '2026-12',
   intro: (
     <>
-      <p>폐배터리는 비어 보여도 전기와 불붙기 쉬운 전해액을 품고 있습니다. 재제조든 재사용이든 재활용이든, 첫 단계는 언제나 <b>위험을 없애는 일</b>입니다.</p>
+      <p>폐배터리는 비어 보여도 전기와 불붙기 쉬운 <Term id="electrolyte">전해액</Term>을 품고 있습니다. 재제조든 재사용이든 재활용이든, 첫 단계는 언제나 <b>위험을 없애는 일</b>입니다.</p>
       <p>위험은 세 군데에서 나옵니다. 남은 전기가 일으키는 단락과 열폭주, 불이 났을 때 나오는 유독 가스, 그리고 재활용 공정 자체가 내놓는 불소 화합물입니다.</p>
     </>
   ),
@@ -83,7 +84,7 @@ const safety: TopicContent = {
               { label: '옥시불화인(POF₃) 최소', value: 15, tone: 'base' },
             ]} />
           </Figure>
-          <p>이 결과는 두 가지 측정 기법으로 따로 검증됐고, 특히 큰 배터리 팩의 위험 평가에 중요합니다<Cite id={47} />. 재사용 ESS 모듈처럼 셀보다 큰 단위에서 열폭주가 어떻게 번지는지 셀 → 모듈로 규모를 키워 시험한 연구도 있습니다<Cite id={31} />.</p>
+          <p>이 결과는 두 가지 측정 기법으로 따로 검증됐고, 특히 큰 배터리 팩의 위험 평가에 중요합니다<Cite id={47} />. 재사용 <Term id="ess">ESS</Term> 모듈처럼 셀보다 큰 단위에서 열폭주가 어떻게 번지는지 셀 → 모듈로 규모를 키워 시험한 연구도 있습니다<Cite id={31} />.</p>
         </>
       ),
     },
@@ -154,6 +155,19 @@ const safety: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      '국내 보관 · 운송 규정의 세부와 소방 대응 지침은 다루지 않았습니다. 기존 글의 ‘보관 30일 → 180일’은 원문을 확인하지 못해 뺐습니다.',
+    ],
+    simplified: [
+      '불화수소 배출(20–200 mg/Wh)은 상용 배터리 일곱 종을 태운 한 실험의 범위입니다. 배터리 종류 · 충전 상태가 다르면 값도 달라집니다.',
+    ],
+    assumed: [
+      '2.0 V 방전 목표는 한 연구가 제안한 값입니다.',
+      '기존 글의 ‘전압 반등 약 +0.6 V’는 원문을 확인하지 못해 뺐습니다.',
+    ],
+  },
   refs: [22, 31, 34, 39, 46, 47, 60, 68, 77],
   policy: [],
 };

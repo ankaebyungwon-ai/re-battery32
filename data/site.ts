@@ -29,4 +29,5 @@ export const ARCHIVE = [
   { label: '주제 한눈에', href: '/topics' },
   { label: '실험실',     href: '/lab' },
   { label: '참고문헌',   href: '/references' },
+  { label: '용어 모음',  href: '/glossary' },
 ];

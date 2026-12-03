@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "check:refs": "node scripts/check-refs.mts",
     "prebuild": "node scripts/check-refs.mts",
-    "refs:build": "python3 scripts/refs/build-refs.py"
+    "refs:build": "python3 scripts/refs/build-refs.py",
+    "test": "node scripts/check-refs.mts && node scripts/test-soh-router.mts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

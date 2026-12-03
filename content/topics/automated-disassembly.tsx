@@ -8,6 +8,7 @@ import Figure from '@/components/Figure';
 import Stepper from '@/components/Stepper';
 import { Flow } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const automatedDisassembly: TopicContent = {
   description: '아직 대부분 사람 손으로 하는 배터리 팩 해체를 로봇으로 옮기려는 연구. 무엇이 어렵고, 어떤 작업을 로봇에 맡기며, 사람과 어떻게 나누고, 돈이 되는지 문헌으로 정리합니다.',
@@ -16,7 +17,7 @@ const automatedDisassembly: TopicContent = {
   intro: (
     <>
       <p>재활용이든 재사용이든 재제조든, 첫 처리 단계는 대개 <b>해체</b>입니다<Cite id={84} />. 그리고 이 해체가 대량 재활용의 핵심 병목으로 꼽힙니다<Cite id={99} />.</p>
-      <p>사람이 손으로 하는 해체는 느리고 비싸며, 고전압과 열폭주 때문에 위험합니다<Cite id={101} />. 로봇이 대신하면 좋겠지만, 자동차 공장과 달리 해체 공장에는 모양이 제각각인 팩이 들어옵니다.</p>
+      <p>사람이 손으로 하는 해체는 느리고 비싸며, 고전압과 <Term id="thermal-runaway">열폭주</Term> 때문에 위험합니다<Cite id={101} />. 로봇이 대신하면 좋겠지만, 자동차 공장과 달리 해체 공장에는 모양이 제각각인 팩이 들어옵니다.</p>
     </>
   ),
   stats: [
@@ -169,6 +170,17 @@ const automatedDisassembly: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '로봇 해체 셀의 실제 도입 비용을 공개한 자료와 국내 해체 설비 현황은 다루지 않았습니다.',
+    ],
+    simplified: [
+      '‘46단계’ · ‘약 2배’ · ‘5.5명’은 각각 특정 팩 · 특정 실험 셀을 대상으로 한 연구의 값입니다.',
+    ],
+    assumed: [
+      '기존 글의 ‘57% · 24% · 19%’(기술경제성 논문)는 원문을 확인하지 못해 뺐습니다.',
+    ],
+  },
   refs: [77, 81, 84, 85, 89, 95, 99, 101, 102, 103, 105],
   policy: [],
 };

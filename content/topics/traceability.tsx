@@ -8,6 +8,7 @@ import PolicyCite from '@/components/PolicyCite';
 import Figure from '@/components/Figure';
 import { Flow, Timeline } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const traceability: TopicContent = {
   description: '배터리가 만들어지고 쓰이고 재활용되기까지의 기록을 따라가는 이력관리. 배터리 여권에 무엇이 담기는지, EU · 한국 제도의 일정, 기록이 없을 때 화학 조성을 알아내는 방법을 문헌으로 정리합니다.',
@@ -30,7 +31,7 @@ const traceability: TopicContent = {
     },
     {
       value: '1%', label: '이력 없이 양극재 종류를 가려낸 오차', tier: 'academic', refs: [29],
-      body: <p>제조사 7곳 · 양극재 5종 배터리 130개를 연합학습으로 분류했습니다. 조건이 섞인 환경에서는 3%였습니다.</p>,
+      body: <p>제조사 7곳 · <Term id="cathode">양극재</Term> 5종 배터리 130개를 연합학습으로 분류했습니다. 조건이 섞인 환경에서는 3%였습니다.</p>,
     },
   ],
   sections: [
@@ -88,7 +89,7 @@ const traceability: TopicContent = {
               { when: '2027.5.27', title: '한국 「사용후배터리법」 시행', body: <>공공 거래시스템과 이력관리시스템 도입<PolicyCite id="P1" /></> },
             ]} />
           </Figure>
-          <p>업계 이해관계자 35명을 인터뷰한 연구는 EU 여권이 재사용과 재활용을 함께 돕는다고 보면서도 한계를 짚었습니다. <b>재활용에 필요한 데이터는 내놓기 쉽지만, 재사용에 필요한 정보는 구하기 어렵고 지식재산권 문제가 걸린다</b>는 것입니다. 재생원료 함량 · 회수 목표처럼 규정 곳곳에 재활용을 우대하는 장치가 있어, 환경적으로 더 나은 재사용이 밀릴 수 있다고 지적했습니다<Cite id={21} />.</p>
+          <p>업계 이해관계자 35명을 인터뷰한 연구는 EU 여권이 재사용과 재활용을 함께 돕는다고 보면서도 한계를 짚었습니다. <b>재활용에 필요한 데이터는 내놓기 쉽지만, 재사용에 필요한 정보는 구하기 어렵고 지식재산권 문제가 걸린다</b>는 것입니다. <Term id="recycled-content">재생원료</Term> 함량 · 회수 목표처럼 규정 곳곳에 재활용을 우대하는 장치가 있어, 환경적으로 더 나은 재사용이 밀릴 수 있다고 지적했습니다<Cite id={21} />.</p>
           <p>국내에서도 EU 배터리 규정을 분석하고 한국의 대응 현황을 정리한 연구가 나왔습니다<Cite id={58} />.</p>
         </>
       ),
@@ -105,14 +106,14 @@ const traceability: TopicContent = {
                 <caption className="vh">화학 조성 식별 방법</caption>
                 <thead><tr><th scope="col">방법</th><th scope="col">무엇을 재나</th><th scope="col">결과 · 한계</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">증분 용량 분석 (ICA)</th><td>충방전 곡선의 모양</td><td>LFP는 확실히 구분, LCO · NCA · NMC는 정도 차이. 많이 쓴 배터리일수록 어려움<Cite id={13} /></td></tr>
+                  <tr><th scope="row">증분 용량 분석 (ICA)</th><td>충방전 곡선의 모양</td><td><Term id="ncm-lfp">LFP</Term>는 확실히 구분, LCO · NCA · NMC는 정도 차이. 많이 쓴 배터리일수록 어려움<Cite id={13} /></td></tr>
                   <tr><th scope="row">X선 형광분석 (XRF)</th><td>원소 신호</td><td>양극 화학을 빠르게 식별<Cite id={9} /></td></tr>
                   <tr><th scope="row">연합 기계학습</th><td>마지막 충방전 사이클의 특징</td><td>과거 운행 데이터 없이 양극재 5종을 오차 1–3%로 분류<Cite id={29} /></td></tr>
                 </tbody>
               </table>
             </div>
           </Figure>
-          <p>연합학습 연구는 또 하나의 문제를 풀었습니다. 재활용 협력사들은 자기 데이터를 공개하기 꺼리는데, 각자 데이터를 내놓지 않고도 함께 모델을 학습해 데이터 비밀을 지킬 수 있습니다<Cite id={29} />. 이 방식은 조성별로 정확히 나눠야 하는 직접 재생에 특히 쓸모가 있습니다.</p>
+          <p>연합학습 연구는 또 하나의 문제를 풀었습니다. 재활용 협력사들은 자기 데이터를 공개하기 꺼리는데, 각자 데이터를 내놓지 않고도 함께 모델을 학습해 데이터 비밀을 지킬 수 있습니다<Cite id={29} />. 이 방식은 조성별로 정확히 나눠야 하는 <Term id="direct-recycling">직접 재생</Term>에 특히 쓸모가 있습니다.</p>
         </>
       ),
     },
@@ -135,6 +136,18 @@ const traceability: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      'EU 여권의 세부 기술 표준 · 데이터 형식과 국내 이력관리시스템의 실제 항목은 다루지 않았습니다.',
+    ],
+    simplified: [
+      '‘54개 항목’은 한 연구의 제안이며 법으로 정한 목록이 아닙니다.',
+    ],
+    assumed: [
+      '일부 문헌(9 · 58 · 90)은 원문을 다 읽지 않고 제목이 다루는 범위의 서술만 인용했습니다.',
+    ],
+  },
   refs: [9, 13, 21, 29, 33, 58, 79, 90, 110],
   policy: ['P1'],
 };

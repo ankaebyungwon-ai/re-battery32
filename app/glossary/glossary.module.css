@@ -1,0 +1,21 @@
+/* 용어 모음 — 사전처럼: 왼쪽 표제어, 오른쪽 풀이. '이 사이트에서'는 회색 칸으로 갈라 보인다 */
+.how { margin-top: 10px; font-size: 14.5px; color: var(--mute); max-width: 72ch; }
+.jump { margin-top: 28px; display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.jg { border-top: 2px solid var(--ink); padding-top: 10px; }
+.jgT { font-weight: 700; color: var(--ink); text-decoration: none; }
+.jgT:hover { text-decoration: underline; }
+.jg ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14.5px; }
+.gNote { font-size: 15px; font-weight: 500; color: var(--mute); margin-left: 8px; }
+.list { margin: 18px 0 0; border-top: 2px solid var(--ink); }
+.item { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 8px 32px; padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+.item:target { background: linear-gradient(90deg, var(--panel), transparent 70%); }
+.item dt { display: grid; gap: 4px; align-content: start; }
+.item dt b { font-size: 20px; }
+.aka { font-size: 13px; color: var(--mute); }
+.item dd { margin: 0; display: grid; gap: 12px; max-width: 72ch; }
+.short { font-size: 16.5px; }
+.site { background: var(--panel); border-left: 3px solid var(--ink); padding: 12px 14px; display: grid; gap: 6px; justify-items: start; }
+.siteL { font-size: 12.5px; font-weight: 700; }
+.note { font-size: 14.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.more { font-size: 14px; color: var(--mute); }
+@media (max-width: 719px) { .item { grid-template-columns: 1fr; } }

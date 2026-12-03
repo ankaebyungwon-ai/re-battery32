@@ -8,6 +8,7 @@ import Cite from '@/components/Cite';
 import Figure from '@/components/Figure';
 import { BarChart, Flow } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const upcycling: TopicContent = {
   description: '폐배터리를 원소로 되돌리지 않고 촉매 · 전극 같은 다른 기능성 소재로 바꾸는 업사이클링. 무엇이 무엇으로 바뀌는지, 값은 얼마나 더 받는지, 왜 아직 공장이 없는지 문헌으로 정리합니다.',
@@ -22,7 +23,7 @@ const upcycling: TopicContent = {
   stats: [
     {
       value: '129.6 $/kg', label: '폐 LiCoO₂를 촉매로 쓸 때의 수익 추정', tier: 'academic', refs: [114],
-      body: <p>같은 연구가 추정한 기존 배터리 재활용의 수익(13–17 $/kg)보다 훨씬 큽니다. 논문의 전과정평가 · 경제성 추정값입니다.</p>,
+      body: <p>같은 연구가 추정한 기존 배터리 재활용의 수익(13–17 $/kg)보다 훨씬 큽니다. 논문의 <Term id="lca">전과정평가</Term> · 경제성 추정값입니다.</p>,
     },
     {
       value: '100%', label: '흐름전지 전해액에서 리튬 분리', tier: 'academic', refs: [51],
@@ -83,7 +84,7 @@ const upcycling: TopicContent = {
       title: '배터리 소재로 돌아가되, 더 좋은 소재로',
       body: (
         <>
-          <p>업사이클링의 다른 갈래는 양극재를 원래보다 <b>값이 더 나가는 양극재</b>로 바꾸는 것입니다. 원소까지 녹이지 않는다는 점은 직접 재생과 같지만, 목표가 ‘원상 복구’가 아니라 ‘등급 올리기’입니다.</p>
+          <p>업사이클링의 다른 갈래는 <Term id="cathode">양극재</Term>를 원래보다 <b>값이 더 나가는 양극재</b>로 바꾸는 것입니다. 원소까지 녹이지 않는다는 점은 <Term id="direct-recycling">직접 재생</Term>과 같지만, 목표가 ‘원상 복구’가 아니라 ‘등급 올리기’입니다.</p>
           <Figure n={3} cite={[118, 119]} caption={<>폐양극재를 더 좋은 양극재로 바꾸는 두 연구의 흐름.</>}>
             <Flow label="양극재 등급 올리기" items={[
               { title: '폐 다결정 양극재', sub: 'NCA · 니켈이 적은 혼합 양극재' },
@@ -91,7 +92,7 @@ const upcycling: TopicContent = {
               { title: '단결정 양극재', sub: '리튬 과잉 · 니켈 고함량' },
             ]} />
           </Figure>
-          <p>한 연구는 수산화리튬-황산나트륨 공융 용융염으로 폐 NCA 다결정을 단결정 · 리튬 과잉 양극재로 바꿔, 수명 · 고속 충방전 성능을 크게 높였습니다. 같은 방법을 NCM과 리튬 손실 정도가 다른 혼합 폐 NCA에도 적용했습니다<Cite id={118} />. 다른 연구는 니켈이 적은 여러 다결정 양극재를 섞어 니켈이 많은 단결정 양극재로 직접 바꾸었습니다<Cite id={119} />.</p>
+          <p>한 연구는 수산화리튬-황산나트륨 공융 용융염으로 폐 NCA 다결정을 단결정 · 리튬 과잉 양극재로 바꿔, 수명 · 고속 충방전 성능을 크게 높였습니다. 같은 방법을 <Term id="ncm-lfp">NCM</Term>과 리튬 손실 정도가 다른 혼합 폐 NCA에도 적용했습니다<Cite id={118} />. 다른 연구는 니켈이 적은 여러 다결정 양극재를 섞어 니켈이 많은 단결정 양극재로 직접 바꾸었습니다<Cite id={119} />.</p>
         </>
       ),
     },
@@ -131,6 +132,18 @@ const upcycling: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '공장 규모로 실증한 사례나 실제 거래 가격은 거의 찾지 못했습니다.',
+      '연구진 소속 기관은 원문에서 확인하지 않아 적지 않았습니다.',
+    ],
+    simplified: [
+      '수익 추정(129.6 $/kg 등)은 논문이 실험실 결과로 계산한 값이며, 공장 비용을 반영한 값이 아닙니다.',
+    ],
+    assumed: [
+      '초록에서 확인되지 않는 기존 글의 숫자(281 → 1,000 사이클, 534 mAh/g)는 뺐습니다.',
+    ],
+  },
   refs: [51, 66, 70, 109, 114, 117, 118, 119, 121],
   policy: [],
 };

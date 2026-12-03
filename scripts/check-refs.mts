@@ -10,6 +10,8 @@
  *  6. 주제 데이터: 이어 읽기 slug 가 실제 주제인가
  *  7–9. 따로 뺀 문헌 · 주제 페이지 인용과 refs 목록 · 문헌의 '인용한 주제' 일치
  * 10. 분류별 합계 = 전체 문헌 수
+ * 11. 용어(data/glossary.ts): 번호 · 정책 자료 · 주제가 실제로 있는가, 용어의 문헌이 그 용어를 다루는 주제 페이지에서도 인용되는가,
+ *     본문의 <Term id="…"> 가 용어 목록에 있는가
  * 경고로만 알리는 것: 출처 확인이 남은 숫자(todo). STRICT=1 이면 이것도 빌드를 멈춘다 (배포 직전).
  *
  * 실행: node scripts/check-refs.mts   (Node 22.18+ 는 TypeScript 를 그대로 실행)
@@ -19,6 +21,7 @@ import { join } from 'node:path';
 import { REFERENCES, REF_CATEGORIES, SET_ASIDE } from '../data/references.ts';
 import { STATS, POLICY } from '../data/stats.ts';
 import { TOPICS } from '../data/topics.ts';
+import { TERMS } from '../data/glossary.ts';
 
 const errors: string[] = [];
 const warns: string[] = [];
@@ -133,6 +136,37 @@ if (Object.keys(citedBy).length === TOPICS.length) {
 // 10. 분류별 합계 = 전체 문헌 수 (참고문헌 · 소개 페이지가 분류별 수를 더해 보여 줌)
 const catSum = REF_CATEGORIES.reduce((a, c) => a + REFERENCES.filter((r) => r.category === c.key).length, 0);
 if (catSum !== REFERENCES.length) fail(`분류별 합계 ${catSum} ≠ 전체 문헌 ${REFERENCES.length}`);
+
+// 11. 용어
+{
+  const termIds = new Set<string>();
+  const pageRefs: Record<string, Set<number>> = {};
+  const pagePol: Record<string, Set<string>> = {};
+  for (const f of files('content/topics')) {
+    if (/(types|index)\.ts$/.test(f)) continue;
+    const slug = f.replace(/^.*\//, '').replace(/\.tsx$/, ''), src = readFileSync(f, 'utf8');
+    pageRefs[slug] = new Set((listOf(src, 'refs') ?? []).map(Number));
+    pagePol[slug] = new Set(listOf(src, 'policy') ?? []);
+  }
+  for (const t of TERMS) {
+    if (termIds.has(t.id)) fail(`용어 id 중복: ${t.id}`);
+    termIds.add(t.id);
+    for (const sl of [...t.topics, ...(t.home ? [t.home] : [])]) if (!slugs.has(sl)) fail(`용어 ${t.id}: 없는 주제 ${sl}`);
+    for (const n of [...(t.refs ?? []), ...(t.shortRefs ?? [])]) {
+      if (!ids.has(n)) fail(`용어 ${t.id}: 없는 문헌 번호 [${n}]`);
+      else if (!t.topics.some((sl) => pageRefs[sl]?.has(n))) fail(`용어 ${t.id}: 문헌 [${n}]을 다루는 주제(${t.topics.join(', ')}) 어디에서도 인용하지 않음`);
+    }
+    for (const p of t.policy ?? []) {
+      if (!POLICY.some((x) => x.id === p)) fail(`용어 ${t.id}: 없는 정책 자료 ${p}`);
+      else if (!t.topics.some((sl) => pagePol[sl]?.has(p))) fail(`용어 ${t.id}: 정책 자료 ${p}를 다루는 주제 어디에서도 인용하지 않음`);
+    }
+    if ((t.refs?.length || t.policy?.length) && t.tier === 'author') fail(`용어 ${t.id}: 출처가 있는데 등급이 '조사자 판단'`);
+  }
+  const TERM = /<Term\s+id="([^"]+)"/g;
+  for (const dir of ['app', 'content', 'components', 'data']) for (const f of files(dir)) {
+    for (const m of readFileSync(f, 'utf8').matchAll(TERM)) if (!termIds.has(m[1])) fail(`${f}: 없는 용어 <Term id="${m[1]}">`);
+  }
+}
 
 // 결과
 const byCat = REF_CATEGORIES.map((c) => `${c.key} ${REFERENCES.filter((r) => r.category === c.key).length}`).join(' · ');

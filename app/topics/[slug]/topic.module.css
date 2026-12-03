@@ -76,3 +76,13 @@
 .relNo { font: 700 15px var(--font-mono); color: var(--c); }
 .relT { font-size: 18px; font-weight: 700; }
 .relTag { color: var(--ink-2); font-size: 14.5px; }
+
+/* 이 페이지의 한계 — 세 칸(다루지 않은 것 · 줄인 것 · 가정), 위에 굵은 줄. 근거 절과 같은 무게로 */
+.limits { border-top: 2px solid var(--ink); }
+.limGrid { display: grid; gap: 0; margin-top: 16px; border: 1px solid var(--line); }
+@media (min-width: 900px) { .limGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.limCol { padding: 14px 16px 16px; border-bottom: 1px solid var(--line); }
+.limCol:last-child { border-bottom: 0; }
+@media (min-width: 900px) { .limCol { border-bottom: 0; border-right: 1px solid var(--line); } .limCol:last-child { border-right: 0; } }
+.limH { font-size: 14px; font-weight: 700; margin: 0 0 8px; color: var(--ink); }
+.limCol ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 15px; line-height: 1.65; color: var(--ink-2); }

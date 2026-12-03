@@ -7,6 +7,7 @@ import Cite from '@/components/Cite';
 import Figure from '@/components/Figure';
 import { Flow } from '@/components/figures/common';
 import type { TopicContent } from './types';
+import Term from '@/components/Term';
 
 const byproductRecovery: TopicContent = {
   description: '재활용에서 금속 말고 남는 전해액 · 흑연 · 바인더를 회수하는 기술. 전처리 7단계, 초임계 CO₂ 전해액 추출, 흑연 회수, 회수율을 정직하게 재는 법을 문헌으로 정리합니다.',
@@ -29,7 +30,7 @@ const byproductRecovery: TopicContent = {
     },
     {
       value: '99.82%', label: '초임계 CO₂로 얻은 탄산리튬 순도', tier: 'academic', refs: [108],
-      body: <p>200 L 파일럿에서 리튬을 블랙매스에서 먼저 뽑아, 추가 정제 없이 배터리 등급 순도를 얻었습니다.</p>,
+      body: <p>200 L 파일럿에서 리튬을 <Term id="black-mass">블랙매스</Term>에서 먼저 뽑아, 추가 정제 없이 배터리 등급 순도를 얻었습니다.</p>,
     },
   ],
   sections: [
@@ -75,7 +76,7 @@ const byproductRecovery: TopicContent = {
             </div>
           </Figure>
           <p>리뷰의 결론은 어느 한 방법도 안전과 성능을 함께 만족하지 못하므로, 여러 방법을 묶은 통합 공정이 필요하다는 것입니다<Cite id={56} />.</p>
-          <p>초임계 CO₂ 연구는 압력 60–120 bar, 온도 15–55 ℃ 범위에서 전기차 파우치 셀의 전해액을 뽑았습니다. 수율을 좌우한 것은 CO₂ 밀도였고, 최고 수율은 66%였습니다. 극성 용매(EC)는 아주 조금만 나왔지만, 리튬염(LiPF₆)이 분해되지 않아 유독 가스 배출이 크게 줄었습니다. 추출 뒤 양극 활물질의 결정 구조도 바뀌지 않아, 뒤이은 습식 공정에 지장이 없었습니다<Cite id={115} />.</p>
+          <p>초임계 CO₂ 연구는 압력 60–120 bar, 온도 15–55 ℃ 범위에서 전기차 파우치 셀의 전해액을 뽑았습니다. 수율을 좌우한 것은 CO₂ 밀도였고, 최고 수율은 66%였습니다. 극성 용매(EC)는 아주 조금만 나왔지만, 리튬염(LiPF₆)이 분해되지 않아 유독 가스 배출이 크게 줄었습니다. 추출 뒤 양극 활물질의 결정 구조도 바뀌지 않아, 뒤이은 <Term id="hydrometallurgy">습식 공정</Term>에 지장이 없었습니다<Cite id={115} />.</p>
         </>
       ),
     },
@@ -100,7 +101,7 @@ const byproductRecovery: TopicContent = {
               </table>
             </div>
           </Figure>
-          <p>리튬 쪽 파일럿 연구는 열 전처리를 최소화하는 것이 중요하고, 리튬이 섞인 부산물 흐름을 다시 침출에 써도 탄산리튬 생성에 지장이 없어 경제성이 있다고 보았습니다<Cite id={108} />.</p>
+          <p>리튬 쪽 파일럿 연구는 열 전처리를 최소화하는 것이 중요하고, 리튬이 섞인 부산물 흐름을 다시 <Term id="leaching">침출</Term>에 써도 탄산리튬 생성에 지장이 없어 경제성이 있다고 보았습니다<Cite id={108} />.</p>
         </>
       ),
     },
@@ -109,7 +110,7 @@ const byproductRecovery: TopicContent = {
       title: '흑연은 기존 공정 옆에 붙여 회수한다',
       body: (
         <>
-          <p>음극의 흑연은 양이 많지만 값이 금속보다 낮아 그동안 관심이 적었습니다. 한 연구는 산업 현장에서 나온 실제 블랙매스에서 흑연을 회수하는 간결한 작업 흐름을 만들었고, 이 흐름을 지금 업계가 쓰는 양극재 재활용 공정에 그대로 이어 붙일 수 있다고 보았습니다<Cite id={113} />.</p>
+          <p>음극의 흑연은 양이 많지만 값이 금속보다 낮아 그동안 관심이 적었습니다. 한 연구는 산업 현장에서 나온 실제 블랙매스에서 흑연을 회수하는 간결한 작업 흐름을 만들었고, 이 흐름을 지금 업계가 쓰는 <Term id="cathode">양극재</Term> 재활용 공정에 그대로 이어 붙일 수 있다고 보았습니다<Cite id={113} />.</p>
           <Figure n={4} concept cite={[113]} caption={<>흑연 회수를 기존 습식 공정에 덧붙이는 구조. 연구<Cite id={113} />의 취지를 이 사이트가 그림으로 옮겼습니다.</>}>
             <Flow label="흑연 회수 흐름" items={[
               { title: '블랙매스' },
@@ -141,6 +142,18 @@ const byproductRecovery: TopicContent = {
       ),
     },
   ],
+  limits: {
+    scope: [
+      '이 주제는 ‘확장 후보’로, 핵심 쟁점만 짚었습니다.',
+      '바인더 · 분리막을 되찾는 공정의 세부와 부산물의 시장 가격은 다루지 않았습니다.',
+    ],
+    simplified: [
+      '66% · 99.82%는 실험실 · 200 L 파일럿 규모의 결과입니다. 공장 규모에서 같은 값이 나온다는 뜻은 아닙니다.',
+    ],
+    assumed: [
+      '전해액 추출 66%는 논문 초록이 아니라 결론부에서 옮겼습니다.',
+    ],
+  },
   refs: [18, 22, 56, 73, 108, 113, 115, 116, 120, 123, 124],
   policy: [],
 };

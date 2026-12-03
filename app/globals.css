@@ -52,17 +52,22 @@ img, svg, video { max-width: 100%; }
 .pending { border: 1px dashed #9ca3af; border-radius: var(--radius); padding: 18px 20px; color: var(--mute); font-size: 15px; background: #fafafa; }
 .pending b { color: var(--ink); }
 
-/* ── 화면 전환 (페이지 이동) ──
+/* ── 화면 전환 (페이지 이동) — 중간 세기 ──
  * 사이트 안 이동은 components/PageTransitions.tsx 가, 실험실처럼 새로 여는 페이지는 @view-transition 이 시작한다.
- * 옛 화면은 위로 살짝 빠지며 사라지고, 새 화면은 조금 늦게 아래에서 올라온다. 머리글은 이름을 붙여 제자리에 둔다. */
+ * 옛 화면은 위로 조금 빠지며 사라지고(0.2초), 새 화면은 아래에서 올라온다(0.36초, 0.05초 늦게).
+ * 이전 주제 · 이동 경로 · 홈으로 갈 때(html[data-vt=back])는 위아래가 반대. 머리글은 이름을 붙여 제자리에 둔다. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: vt-out .2s cubic-bezier(.4, 0, 1, 1) both; }
-  ::view-transition-new(root) { animation: vt-in .42s cubic-bezier(.16, .84, .3, 1) .08s both; }
-  ::view-transition-group(site-header) { animation-duration: .25s; }
+  ::view-transition-new(root) { animation: vt-in .36s cubic-bezier(.16, .84, .3, 1) .05s both; }
+  html[data-vt='back']::view-transition-old(root) { animation-name: vt-out-back; }
+  html[data-vt='back']::view-transition-new(root) { animation-name: vt-in-back; }
+  ::view-transition-group(site-header) { animation-duration: .25s; z-index: 3; }
 }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-20px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes vt-out-back { to { opacity: 0; transform: translateY(20px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateY(-40px); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
