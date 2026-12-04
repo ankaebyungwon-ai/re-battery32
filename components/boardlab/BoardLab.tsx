@@ -6,21 +6,21 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import EvidenceTag from '@/components/EvidenceTag';
-import { BOARDS, BOARD_KEYS, PIN_KIND_COLOR, PIN_KIND_LABEL, type BoardKey, type PinKind } from './boards';
+import { ATTACHED, BOARDS, BOARD_KEYS, PIN_KIND_COLOR, PIN_KIND_LABEL, type BoardKey, type PinKind } from './boards';
 import Stage, { type StageCmd } from './Stage';
 import Workbench from './Workbench';
 import s from './boardlab.module.css';
 
 const COMPARE: { k: string; v: Record<BoardKey, string> }[] = [
-  { k: '칩', v: { uno: 'ATmega328P (8비트)', esp32: 'ESP32 (32비트 2코어)' } },
-  { k: '클럭', v: { uno: '16 MHz', esp32: '최대 240 MHz' } },
-  { k: '플래시', v: { uno: '32 KB', esp32: '4 MB' } },
-  { k: 'RAM', v: { uno: '2 KB', esp32: '520 KB' } },
-  { k: '아날로그 입력', v: { uno: '6개 · 10비트 (0~1023)', esp32: 'ADC1 6개 + ADC2 · 12비트 (0~4095)' } },
-  { k: '무선', v: { uno: '—', esp32: 'Wi-Fi + 블루투스' } },
-  { k: '논리 전압', v: { uno: '5 V', esp32: '3.3 V' } },
-  { k: '컴퓨터 연결', v: { uno: 'USB-B', esp32: '마이크로 USB' } },
-  { k: '이 사이트에서', v: { uno: '센서 40종 예제의 Uno 판', esp32: 'LAB 02 BMS 모형' } },
+  { k: '칩', v: { uno: 'ATmega328P (8비트)', esp32: 'ESP32 (32비트 2코어)', nodemcu: 'ESP8266EX (32비트)' } },
+  { k: '클럭', v: { uno: '16 MHz', esp32: '최대 240 MHz', nodemcu: '80 MHz (160까지)' } },
+  { k: '플래시', v: { uno: '32 KB', esp32: '4 MB', nodemcu: '4 MB' } },
+  { k: 'RAM', v: { uno: '2 KB', esp32: '520 KB', nodemcu: '약 80 KB' } },
+  { k: '아날로그 입력', v: { uno: '6개 · 10비트 (0~1023)', esp32: 'ADC1 6개 + ADC2 · 12비트 (0~4095)', nodemcu: 'A0 1개 · 10비트 (0~3.2 V)' } },
+  { k: '무선', v: { uno: '—', esp32: 'Wi-Fi + 블루투스', nodemcu: 'Wi-Fi' } },
+  { k: '논리 전압', v: { uno: '5 V', esp32: '3.3 V', nodemcu: '3.3 V' } },
+  { k: '컴퓨터 연결', v: { uno: 'USB-B', esp32: '마이크로 USB', nodemcu: '마이크로 USB (CP2102)' } },
+  { k: '이 사이트에서', v: { uno: '센서 40종 예제의 Uno 판', esp32: 'LAB 02 BMS 모형', nodemcu: '작업대 미션 · 자유 배선' } },
 ];
 
 export default function BoardLab() {
@@ -106,7 +106,7 @@ export default function BoardLab() {
           <pre className={s.code}><code>{B.firstCode.code}</code></pre>
 
           <div className={s.facts}>
-            <div><h4>이 사이트에서</h4><p>{board === 'esp32' ? <><Link href="/lab/virtual-esp32">LAB 02 가상 ESP32 실험대</Link>의 BMS 모형이 이 보드로 만들어졌습니다.</> : <><Link href="/lab/virtual-esp32">LAB 02</Link>의 센서 40종 화면에 각 센서의 Uno 예제 코드가 있습니다.</>}</p></div>
+            <div><h4>이 사이트에서</h4><p>{board === 'esp32' ? <><Link href="/lab/virtual-esp32">LAB 02 가상 ESP32 실험대</Link>의 BMS 모형이 이 보드로 만들어졌습니다.</> : board === 'uno' ? <><Link href="/lab/virtual-esp32">LAB 02</Link>의 센서 40종 화면에 각 센서의 Uno 예제 코드가 있습니다.</> : <>이 사이트의 BMS 모형에는 쓰지 않았지만, 위 작업대의 미션 4개와 자유 배선을 NodeMCU로도 해 볼 수 있습니다. 핀이 모자라고 아날로그 입력이 하나라서, ESP32와 비교해 보면 보드 고르는 기준이 보입니다.</>}</p></div>
             <div><h4>알고 보면</h4><ul>{B.facts.map((f) => <li key={f}>{f}</li>)}</ul></div>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function BoardLab() {
         <div className="wrap">
           <p className={`label ${s.num} ${s.secNo}`}>03 퀴즈 · 조립</p>
           <h2 id="h-quiz">이제 직접 손으로</h2>
-          <p className="lead">읽은 것은 직접 찾아봐야 남습니다. 둘 다 맨 위 3D 모델에서 하고, 두 보드 모두 됩니다.</p>
+          <p className="lead">읽은 것은 직접 찾아봐야 남습니다. 둘 다 맨 위 3D 모델에서 하고, 세 보드 모두 됩니다.</p>
           <div className={s.doCards}>
             <div className={s.doCard}>
               <p className="label">퀴즈 · 약 1분</p>
@@ -138,7 +138,7 @@ export default function BoardLab() {
                 <li><b>납땜해요.</b> 마지막 부품까지 납땜하면 보드가 다시 완성돼요.</li>
               </ol>
               <button type="button" className={s.btnPri} onClick={() => send({ type: 'assemble' })}>조립 시작 · {B.name}</button>
-              <p className={s.small}>부품 {B.parts.filter((p) => p.id !== 'antenna').length}개</p>
+              <p className={s.small}>부품 {B.parts.filter((p) => !ATTACHED[p.id]).length}개</p>
             </div>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function BoardLab() {
       <section className="section" aria-labelledby="h-compare" id="compare">
         <div className="wrap">
           <p className={`label ${s.num} ${s.secNo}`}>04 비교</p>
-          <h2 id="h-compare">두 보드를 나란히</h2>
+          <h2 id="h-compare">세 보드를 나란히</h2>
           <p className="lead">어느 보드가 맞는지 정하는 숫자들입니다. 보드 이름을 누르면 무대 · 작업대 · 수업이 모두 그 보드로 바뀝니다.</p>
           <div className={s.tablewrap} role="region" aria-labelledby="h-compare" tabIndex={0}>
             <table className={s.compare}>
@@ -165,7 +165,7 @@ export default function BoardLab() {
               </tbody>
             </table>
           </div>
-          <p className={s.small}>값은 제조사 문서 기준입니다 <EvidenceTag tier="company" />. 논리 전압은 입출력 핀의 전압이라, 3.3 V 보드에 5 V 신호를 넣으면 안 됩니다. BMS 모형에 ESP32를 고른 것은 측정값을 Wi-Fi 웹 화면으로 보여 주려는 목적 때문입니다(조사자 판단).</p>
+          <p className={s.small}>값은 제조사 문서 기준입니다 <EvidenceTag tier="company" />. NodeMCU의 RAM은 Wi-Fi가 쓰고 남는 데이터 영역의 어림값입니다. 논리 전압은 입출력 핀의 전압이라, 3.3 V 보드에 5 V 신호를 넣으면 안 됩니다. BMS 모형에 ESP32를 고른 것은 측정값을 Wi-Fi 웹 화면으로 보여 주려는 목적 때문입니다(조사자 판단).</p>
         </div>
       </section>
     </>

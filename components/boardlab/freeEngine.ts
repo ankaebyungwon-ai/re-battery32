@@ -4,12 +4,16 @@
  * 이 파일은 (1) 핀마다 필요한 성질 찾기 (2) 자동 핀 배정 (3) 배선 검사 (4) 모의 실행만 한다.
  * 브라우저 없이 시험할 수 있는 순수 함수만 둔다 (scripts/test-boardlab.mts).
  */
-import { SENSORS, BOARDS as DATA_BOARDS, CATS, type Sensor } from '../../public/lab/esp32/sensors-data.js';
-import { BOARDS, allPins, type BoardKey, type PinKind } from './boards.ts';
+import { SENSORS, BOARDS as DATA_BOARDS, CATS, type Sensor, type DataBoard } from '../../public/lab/esp32/sensors-data.js';
+import { BOARDS, NODE_GPIO, allPins, type BoardKey, type PinKind } from './boards.ts';
 
 export { SENSORS, CATS };
 export type { Sensor };
 export const MAX_SENSORS = 4;
+/* 센서 데이터에는 Uno · ESP32만 있어서, NodeMCU는 Uno 판 코드 생성기를 3.3 V · 115200 baud로 돌린다 */
+const NODE_DATA: DataBoard = { id: 'nodemcu', name: 'NodeMCU 1.0', vcc: 3.3, vccMv: 3300, adcMax: 1023, baud: 115200, esp: false };
+const dataBoard = (b: BoardKey): DataBoard => (b === 'nodemcu' ? NODE_DATA : DATA_BOARDS[b]);
+const GPIO_TO_NODE: Record<number, string> = Object.fromEntries(Object.entries(NODE_GPIO).map(([k, v]) => [v, k]));
 export const sensorByN = (n: number): Sensor => SENSORS.find((s) => s.n === n)!;
 export const sensorLabel = (n: number) => `${String(n).padStart(2, '0')} ${sensorByN(n).name}`;
 
@@ -25,8 +29,12 @@ export interface FPin { idx: number; mod: string; role: Role; supply?: string; s
 export function toOurs(board: BoardKey, v: string): string | null {
   if (!v || v === '연결 안 함') return null;
   if (v === 'GND') return 'GND';
-  if (v.startsWith('5V')) return '5V';
+  if (v.startsWith('5V')) return board === 'nodemcu' ? 'Vin' : '5V';
   if (v === '3V3' || v === '3.3V') return board === 'uno' ? '3.3V' : '3V3';
+  if (board === 'nodemcu') {
+    if (v.startsWith('GPIO')) return GPIO_TO_NODE[Number(v.slice(4))] ?? null;   // NodeMCU에 없는 GPIO면 자동 배선이 새로 고름
+    return v;
+  }
   if (board === 'esp32') {
     if (v === 'GPIO36') return 'VP';
     if (v === 'GPIO39') return 'VN';
@@ -36,6 +44,7 @@ export function toOurs(board: BoardKey, v: string): string | null {
 }
 export function toData(board: BoardKey, name: string): string {
   if (board === 'uno') return name;
+  if (board === 'nodemcu') return name in NODE_GPIO ? `D${NODE_GPIO[name]}` : name;   // Uno 판 생성기가 'D14' → 14 로 바꾼다
   if (name === 'VP') return 'GPIO36';
   if (name === 'VN') return 'GPIO39';
   if (name.startsWith('IO')) return `GPIO${name.slice(2)}`;
@@ -94,7 +103,6 @@ const UNO_INT = ['D2', 'D3'];
 const ESP_ADC1 = ['VP', 'VN', 'IO32', 'IO33', 'IO34', 'IO35'];
 const ESP_ADC2 = ['IO0', 'IO2', 'IO4', 'IO12', 'IO13', 'IO14', 'IO15', 'IO25', 'IO26', 'IO27'];
 const ESP_IN_ONLY = ['VP', 'VN', 'IO34', 'IO35'];
-const ESP_STRAP = ['IO0', 'IO2', 'IO5', 'IO12', 'IO15'];
 const PREF: Record<BoardKey, Record<Need, string[]>> = {
   uno: {
     in: ['D4', 'D7', 'D8', 'D12', 'D13', 'D2', 'D3', 'D5', 'D6', 'D9', 'D10', 'D11', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'],
@@ -108,7 +116,15 @@ const PREF: Record<BoardKey, Record<Need, string[]>> = {
     int: ['IO32', 'IO33', 'IO25', 'IO26', 'IO27', 'IO14', 'IO13', 'IO4', 'IO16', 'IO17', 'IO18', 'IO19', 'IO21', 'IO22', 'IO23', 'IO34', 'IO35', 'VP', 'VN'],
     analog: ['IO34', 'IO35', 'VP', 'VN', 'IO32', 'IO33'],
   },
+  nodemcu: {
+    in: ['D5', 'D6', 'D7', 'D1', 'D2', 'D0', 'D3', 'D4', 'D8'],
+    out: ['D5', 'D6', 'D7', 'D1', 'D2', 'D0', 'D3', 'D4', 'D8'],
+    pwm: ['D5', 'D6', 'D7', 'D1', 'D2', 'D3', 'D4', 'D8'],
+    int: ['D5', 'D6', 'D7', 'D1', 'D2', 'D3', 'D4', 'D8'],
+    analog: ['A0'],
+  },
 };
+const STRAP: Record<BoardKey, string[]> = { uno: [], esp32: ['IO0', 'IO2', 'IO5', 'IO12', 'IO15'], nodemcu: ['D3', 'D4', 'D8'] };
 
 const kindOf = (board: BoardKey, name: string): PinKind | null => allPins(BOARDS[board]).find((p) => p.pin.name === name)?.pin.kind ?? null;
 const SPI_DUP = ['MISO', 'MOSI', 'SCK'];
@@ -123,6 +139,10 @@ export function unfit(board: BoardKey, name: string, need: Need): string | null 
     if (need === 'analog' && !UNO_ANALOG.includes(name)) return `${NEED_LABEL.analog}은 A0~A5에서만 됩니다`;
     if (need === 'pwm' && !UNO_PWM.includes(name)) return `${NEED_LABEL.pwm}은 ~ 표시 핀(D3 · 5 · 6 · 9 · 10 · 11)에서만 됩니다`;
     if (need === 'int' && !UNO_INT.includes(name)) return `${NEED_LABEL.int}은 Uno에서 D2 · D3만 됩니다`;
+  } else if (board === 'nodemcu') {
+    if (need === 'analog' && name !== 'A0') return 'NodeMCU의 아날로그 입력은 A0 하나뿐입니다';
+    if (need !== 'analog' && name === 'A0') return 'A0는 아날로그 입력 전용이라 디지털 신호에 못 씁니다';
+    if ((need === 'pwm' || need === 'int') && name === 'D0') return `D0(GPIO16)은 ${need === 'pwm' ? 'PWM' : '인터럽트'}이 안 됩니다`;
   } else {
     if (need === 'analog' && !ESP_ADC1.includes(name) && !ESP_ADC2.includes(name)) return `${name}은(는) 아날로그 입력(ADC)이 없습니다`;
     if ((need === 'out' || need === 'pwm') && ESP_IN_ONLY.includes(name)) return `${name}은(는) 입력 전용이라 출력을 낼 수 없습니다`;
@@ -132,11 +152,11 @@ export function unfit(board: BoardKey, name: string, need: Need): string | null 
 function cautionsFor(board: BoardKey, name: string, pin: FPin): string[] {
   const c: string[] = [];
   if (board === 'uno' && (name === 'D0' || name === 'D1')) c.push(`${name}은 USB 통신과 같은 선이라 업로드가 실패할 수 있어요`);
-  if (board === 'esp32') {
+  if (board !== 'uno') {
     if (name === 'TX' || name === 'RX') c.push(`${name}은 USB 통신과 같은 선이라 업로드 · 시리얼과 부딪힐 수 있어요`);
-    if (ESP_STRAP.includes(name)) c.push(`${name}은 부팅 방식을 정하는 핀이라, 켤 때 센서가 이 핀을 당기면 부팅이 안 될 수 있어요`);
-    if (pin.need === 'analog' && ESP_ADC2.includes(name)) c.push(`${name}은 ADC2라 Wi-Fi를 켜면 아날로그 값을 읽지 못해요`);
-    if (pin.note && /5V/.test(pin.note)) c.push(pin.note);
+    if (STRAP[board].includes(name)) c.push(`${name}은 부팅 방식을 정하는 핀이라, 켤 때 센서가 이 핀을 당기면 부팅이 안 될 수 있어요`);
+    if (board === 'esp32' && pin.need === 'analog' && ESP_ADC2.includes(name)) c.push(`${name}은 ADC2라 Wi-Fi를 켜면 아날로그 값을 읽지 못해요`);
+    if (pin.note && /5V/.test(pin.note)) c.push(pin.note.replace(/ESP32/g, BOARDS[board].short));
   }
   return c;
 }
@@ -154,7 +174,9 @@ export function autoAssign(board: BoardKey, placed: Placed[]): { wires: Wire[]; 
       if (p.role === 'power') { wires.push({ a: end, b: `b:${p.supply}` }); continue; }
       const need = p.need ?? 'in';
       const cand = [...(p.rec ? [p.rec] : []), ...PREF[board][need]];
-      const pick = cand.find((c) => !used.has(c) && !unfit(board, c, need) && !(board === 'esp32' && ESP_STRAP.includes(c) && c !== p.rec));
+      const ok = (c: string) => !used.has(c) && !unfit(board, c, need);
+      // 부팅 핀은 추천 핀일 때만 먼저 쓰고, 나머지가 모자랄 때 마지막으로 쓴다
+      const pick = cand.find((c) => ok(c) && (!STRAP[board].includes(c) || c === p.rec)) ?? cand.find(ok);
       if (pick) { used.add(pick); wires.push({ a: end, b: `b:${pick}` }); } else unassigned.push(`${sensorLabel(pl.n)} ${p.mod}`);
     }
   }
@@ -228,8 +250,21 @@ export function checkFree(board: BoardKey, placed: Placed[], wires: Wire[]): Fre
 /** 고른 핀으로 예제 코드 만들기 (센서 데이터의 코드 생성기에 핀만 바꿔 넣는다) */
 export function codeFor(board: BoardKey, n: number, assign: Record<number, string>): string {
   const s = sensorByN(n);
-  const pins = s.pins.map((p, i) => (assign[i] ? { ...p, [board === 'uno' ? 'uno' : 'esp']: toData(board, assign[i]) } : p));
-  return s.code({ ...s, pins }, DATA_BOARDS[board]);
+  const field = board === 'esp32' ? 'esp' : 'uno';
+  const pins = s.pins.map((p, i) => (assign[i] ? { ...p, [field]: toData(board, assign[i]) } : p));
+  let code = s.code({ ...s, pins }, dataBoard(board));
+  if (board === 'nodemcu') {
+    // Uno 판 코드를 NodeMCU에 맞게: A0 기준 전압, 인터럽트 함수는 IRAM에
+    code = code.replace(
+      /const float VCC_MV = 5000\.0;[^\n]*\nconst int ADC_MAX = 1023;[^\n]*\n\n\/\/ Uno는[^\n]*\nfloat readMv\(int pin\) \{[^\n]*\}/,
+      'const float VCC_MV = 3300.0;     // 모듈 전원 3.3V\nconst int ADC_MAX = 1023;         // NodeMCU A0 10비트\n\n// NodeMCU A0는 보드 분배 저항으로 0~3.2V를 0~1023으로 읽음\nfloat readMv(int pin) { return analogRead(pin) * 3200.0 / ADC_MAX; }',
+    );
+    for (const m of [...code.matchAll(/attachInterrupt\(\s*digitalPinToInterrupt\(\s*\w+\s*\)\s*,\s*(\w+)/g)]) {
+      code = code.replace(new RegExp(`\\bvoid\\s+${m[1]}\\s*\\(`), `void IRAM_ATTR ${m[1]}(`);
+    }
+    code = code.replace(/ · NodeMCU 1\.0용/, ' · NodeMCU 1.0용 (핀 번호는 GPIO 번호: D5 = 14)');
+  }
+  return code;
 }
 
 /* ── 모의 실행 (LAB 02 센서 화면의 엔진을 고장 · 필터 없이 옮김) ── */
@@ -237,13 +272,17 @@ export const DT = 0.05;
 const NOISE = 0.3;
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-function adc(v: number, esp: boolean) {
-  if (esp) {
+function adc(v: number, B: DataBoard) {
+  if (B.id === 'nodemcu') {
+    const raw = clamp(Math.round((v / 3.2) * 1023), 0, 1023);
+    return { v, raw, mv: (raw * 3200) / 1023 };
+  }
+  if (B.esp) {
     const raw = v < 0.075 ? 0 : v >= 3.1 ? 4095 : Math.round(((v - 0.075) / (3.1 - 0.075)) * 4095);
     return { v, raw, mv: Math.max(0, Math.round(Math.min(v, 3.15) * 1000 + gauss() * 3)) };
   }
-  const raw = clamp(Math.round((v / 5) * 1023), 0, 1023);
-  return { v, raw, mv: (raw * 5000) / 1023 };
+  const raw = clamp(Math.round((v / B.vcc) * 1023), 0, 1023);
+  return { v, raw, mv: (raw * B.vccMv) / 1023 };
 }
 
 export interface Run {
@@ -282,13 +321,13 @@ export const fmtShow = (v: unknown) => (typeof v !== 'number' ? String(v) : Numb
 
 /** 한 걸음(DT초). 읽기가 일어나 시리얼로 찍을 줄이 생기면 돌려준다 */
 export function stepRun(run: Run, board: BoardKey, auto: boolean): string | null {
-  const s = sensorByN(run.n), B = DATA_BOARDS[board];
+  const s = sensorByN(run.n), B = dataBoard(board);
   if (auto && s.auto) s.auto(run.t, run.e, run.s);
   const o = s.sim(run.e, run.s, { B, t: run.t, dt: DT, noise: NOISE }) ?? { ch: {} };
   run.o = o; if (o.ev) run.ev = o.ev;
   const r: Record<string, unknown> = { B };
   for (const [name, ch] of Object.entries(o.ch ?? {})) {
-    if (ch.k === 'a') r[name] = adc(clamp(ch.v + gauss() * (s.nz ?? 0.004) * B.vcc * NOISE * 2, 0, B.vcc), B.esp);
+    if (ch.k === 'a') r[name] = adc(clamp(ch.v + gauss() * (s.nz ?? 0.004) * B.vcc * NOISE * 2, 0, B.vcc), B);
     else r[name] = ch.v;
   }
   run.r = r;

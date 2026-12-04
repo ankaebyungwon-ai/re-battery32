@@ -69,7 +69,20 @@ export default function Workbench({ board }: { board: BoardKey }) {
   const serialBox = useRef<HTMLPreElement>(null);
   const scrollBox = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
-  const [zoom, setZoom] = useState<Phys | null>(null);   // 좁은 화면: 누른 핀 둘레를 크게 보여 주고 고르게 한다
+  const [zoom, setZoom] = useState<Phys | null>(null);
+  /* 보드 그림: 3D 모델을 위에서 찍은 실물 그림 (WebGL이 안 되면 단순한 도면으로) */
+  const [topImg, setTopImg] = useState<{ url: string; x0: number; z0: number; w: number; d: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const el = scrollBox.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('./scene').then((m) => { if (!alive) return; try { setTopImg(m.renderTopView(board)); } catch { /* 도면으로 둔다 */ } }).catch(() => {});
+    }, { rootMargin: '400px' });
+    io.observe(el);
+    return () => { alive = false; io.disconnect(); };
+  }, [board]);   // 좁은 화면: 누른 핀 둘레를 크게 보여 주고 고르게 한다
   useEffect(() => {
     const el = scrollBox.current; if (!el) return;
     const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 620));
@@ -153,7 +166,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
   const req = free ? [] : M.wires[board];
   const fc = free && eng ? eng.checkFree(board, placed, ends) : null;
   const usedNames = new Set((free ? ends.flatMap((w) => [w.a, w.b]) : req.flatMap((r) => [r.a, r.b])).filter((e) => e.startsWith('b:')).map((e) => e.slice(2)));
-  const baud = board === 'uno' ? 9600 : 115200;
+  const baud = B.baud;
 
   function tapEnd(p: Phys) {
     if (running) return;
@@ -356,7 +369,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
         )}
         {free && unassigned.length > 0 && (
           <div className={s.checkBox} role="alert">
-            <p><b>자동 배선으로 핀을 다 정하지 못했어요.</b> {board === 'uno' ? 'Uno는 인터럽트 핀이 2개(D2 · D3), PWM 핀이 6개뿐이라' : '맞는 핀이 모자라서'} 다음 핀은 비어 있어요: {unassigned.join(' · ')}. 센서를 하나 빼거나 다른 보드로 바꿔 보세요.</p>
+            <p><b>자동 배선으로 핀을 다 정하지 못했어요.</b> {board === 'uno' ? 'Uno는 인터럽트 핀이 2개(D2 · D3), PWM 핀이 6개뿐이라' : board === 'nodemcu' ? 'NodeMCU는 아날로그 입력이 A0 하나, 쓸 만한 디지털 핀이 D0~D8뿐이라' : '맞는 핀이 모자라서'} 다음 핀은 비어 있어요: {unassigned.join(' · ')}. 센서를 하나 빼거나 다른 보드로 바꿔 보세요.</p>
           </div>
         )}
         {free && freeShown && !freeShown.ok && (
@@ -385,7 +398,13 @@ export default function Workbench({ board }: { board: BoardKey }) {
             <rect width="100%" height="100%" fill="url(#bmat)" />
 
             {/* 보드 */}
-            <g aria-hidden="true">
+            {topImg && (
+              <g aria-hidden="true">
+                <image href={topImg.url} x={cx + topImg.x0 * S} y={cz + topImg.z0 * S} width={topImg.w * S} height={topImg.d * S} preserveAspectRatio="none" />
+                <text x={BX} y={BY + D + (narrow ? 66 : 58)} className={s.svgCap}>{B.name} · 위에서 본 모습 (3D 모델을 찍은 것)</text>
+              </g>
+            )}
+            <g aria-hidden="true" style={topImg ? { display: 'none' } : undefined}>
               <rect x={BX} y={BY} width={W} height={D} rx={board === 'uno' ? 14 : 8} fill={B.pcb} />
               {B.holes.map(([x, z], i) => <circle key={i} cx={cx + x * S} cy={cz + z * S} r={10} fill="#e9e5dc" stroke="#d7b45a" strokeWidth={3} />)}
               {partRects.map((p) => {
@@ -428,13 +447,15 @@ export default function Workbench({ board }: { board: BoardKey }) {
               const up = p.z < 0;
               return (
                 <g key={id} role="button" tabIndex={0} className={s.pinG}
-                  aria-label={`${board === 'uno' ? 'Uno' : 'ESP32'} ${p.pin.name} 핀${p.pin.note ? `, ${p.pin.note}` : ''}${on ? ', 고름' : ''}`}
+                  aria-label={`${B.short} ${p.pin.name} 핀${p.pin.note ? `, ${p.pin.note}` : ''}${on ? ', 고름' : ''}`}
                   onClick={() => { if (narrow && !running) setZoom(id); else tapEnd(id); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapEnd(id); } }}>
                   <title>{`${p.pin.name}${p.pin.note ? ` · ${p.pin.note}` : ''}`}</title>
                   {/* 누르는 자리: 핀과 이름표를 함께 덮는다 */}
                   <rect x={x - 7.6} y={icsp ? y - 7.6 : up ? y - 52 : y - 7.6} width={15.2} height={icsp ? 15.2 : 59.6} fill="transparent" />
                   {(on || fl || zoom === id) && <circle cx={x} cy={y} r={11} className={fl || zoom === id ? s.pulse : ''} fill="none" stroke="#d9611a" strokeWidth={3} />}
-                  <circle cx={x} cy={y} r={5.2} fill={on ? '#d9611a' : '#d7b45a'} stroke="#0b0c0e" strokeWidth={1.5} />
+                  {topImg
+                    ? <circle cx={x} cy={y} r={5.6} fill={on ? '#d9611a' : 'rgba(255,210,90,.18)'} stroke={on ? '#d9611a' : '#ffd25a'} strokeWidth={1.8} className={s.pinRing} />
+                    : <circle cx={x} cy={y} r={5.2} fill={on ? '#d9611a' : '#d7b45a'} stroke="#0b0c0e" strokeWidth={1.5} />}
                   {!icsp && (
                     <text x={x + 3.5} y={up ? y - 13 : y + 13} transform={`rotate(-90 ${x + 3.5} ${up ? y - 13 : y + 13})`} textAnchor={up ? 'start' : 'end'}
                       className={`${s.svgPin} ${used ? s.svgPinUsed : ''}`}>{p.pin.name}</text>
@@ -593,7 +614,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
                   <div><dt>계산한 전압</dt><dd className="mono">{vr.back.toFixed(2)} V</dd></div>
                   <div><dt>상태 <EvidenceTag tier="author" /></dt><dd className={cs.tone === 2 ? s.toneBad : cs.tone === 1 ? s.toneWarn : s.toneOk}>{cs.name}</dd></div>
                 </dl>
-                <p className={s.simNote}>모의 계산: 분배비 5, ADC는 이상적인 직선으로 계산했어요. 상태 기준 4.20 V · 3.00 V는 18650 리튬이온 전지에서 흔히 쓰는 값을 가정한 것입니다. {board === 'esp32' ? 'ESP32는 0~3.3 V를 0~4095에 맞춘 직선으로 계산했어요. 실제 ADC는 0 V 근처와 위쪽 끝이 휘어서, LAB 02에서도 0점을 따로 맞췄어요.' : 'Uno 10비트 ADC는 한 칸이 약 4.9 mV라, 전지 전압으로는 약 0.024 V씩 움직입니다.'}</p>
+                <p className={s.simNote}>모의 계산: 분배비 5, ADC는 이상적인 직선으로 계산했어요. 상태 기준 4.20 V · 3.00 V는 18650 리튬이온 전지에서 흔히 쓰는 값을 가정한 것입니다. {board === 'esp32' ? 'ESP32는 0~3.3 V를 0~4095에 맞춘 직선으로 계산했어요. 실제 ADC는 0 V 근처와 위쪽 끝이 휘어서, LAB 02에서도 0점을 따로 맞췄어요.' : board === 'nodemcu' ? 'NodeMCU A0는 보드 분배 저항 덕분에 0~3.2 V를 0~1023으로 읽어요(한 칸 약 3.1 mV). 전압 센서 모듈의 출력 저항(7.5 kΩ)이 보드 분배 저항과 이어져 실제 값은 조금 낮게 나올 수 있어요.' : 'Uno 10비트 ADC는 한 칸이 약 4.9 mV라, 전지 전압으로는 약 0.024 V씩 움직입니다.'}</p>
               </>
             )}
             {(M.sim === 'temp' || M.sim === 'cutoff') && (
@@ -660,8 +681,8 @@ export default function Workbench({ board }: { board: BoardKey }) {
             )}
             <h4>핀 고르는 규칙</h4>
             <ul className={s.learn}>
-              <li>아날로그 입력은 {board === 'uno' ? 'A0~A5' : 'ADC 핀(가능하면 ADC1: VP · VN · IO32~35)'}에 꽂아요.</li>
-              <li>{board === 'uno' ? 'PWM 출력은 ~ 표시 핀(D3 · 5 · 6 · 9 · 10 · 11), 인터럽트는 D2 · D3만 됩니다.' : 'IO34 · 35 · VP · VN은 입력 전용이라 출력에 못 씁니다. IO0 · 2 · 5 · 12 · 15는 부팅에 영향을 줘서 피해요.'}</li>
+              <li>아날로그 입력은 {board === 'uno' ? 'A0~A5' : board === 'nodemcu' ? 'A0 하나(0~3.2 V)' : 'ADC 핀(가능하면 ADC1: VP · VN · IO32~35)'}에 꽂아요.</li>
+              <li>{board === 'uno' ? 'PWM 출력은 ~ 표시 핀(D3 · 5 · 6 · 9 · 10 · 11), 인터럽트는 D2 · D3만 됩니다.' : board === 'nodemcu' ? 'D0은 PWM · 인터럽트가 안 되고, D3 · D4 · D8은 부팅에 영향을 줘서 마지막에 써요. SD0~SD3 · CMD · CLK는 플래시 전용이에요.' : 'IO34 · 35 · VP · VN은 입력 전용이라 출력에 못 씁니다. IO0 · 2 · 5 · 12 · 15는 부팅에 영향을 줘서 피해요.'}</li>
               <li>신호 핀 하나에는 센서 신호 하나만. 전원 · GND는 브레드보드 레일로 나눠 여러 센서가 같이 씁니다.</li>
             </ul>
           </div>
@@ -701,7 +722,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
                   <div className={s.codePick} role="group" aria-label="코드를 볼 센서">
                     {placed.map((pl) => <button key={pl.id} type="button" aria-pressed={pl.id === cur.id} onClick={() => setCodeId(pl.id)}>{pad2(pl.n)} {eng.sensorByN(pl.n).name}</button>)}
                   </div>
-                  <p className={s.codeHead}><span className={s.num}>{board === 'uno' ? 'Arduino Uno' : 'ESP32 Dev Module'} · {baud} baud</span>
+                  <p className={s.codeHead}><span className={s.num}>{B.ide} · {baud} baud</span>
                     <button type="button" className={s.linkBtn} onClick={() => { navigator.clipboard?.writeText(code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1400); }); }}>{copied ? '복사했어요' : '복사'}</button></p>
                   <pre className={s.code}><code>{code}</code></pre>
                   <p className={s.simNote}>핀 번호는 작업대에서 이은 핀으로 바뀝니다(아직 안 이은 핀은 키트 매뉴얼의 추천 핀). 센서마다 따로 올리는 예제라, 여러 센서를 한 보드에서 함께 쓰려면 loop()를 하나로 합쳐야 해요.</p>
@@ -712,11 +733,12 @@ export default function Workbench({ board }: { board: BoardKey }) {
         )}
         {tab === 'code' && !free && (
           <div role="tabpanel" id="bp-code" aria-labelledby="bt-code" className={s.panel}>
-            <p className={s.codeHead}><span className="mono">{board === 'uno' ? 'Arduino Uno' : 'ESP32 Dev Module'} · {M.baud[board]} baud</span>
+            <p className={s.codeHead}><span className={s.num}>{B.ide} · {M.baud[board]} baud</span>
               <button type="button" className={s.linkBtn} onClick={() => { navigator.clipboard?.writeText(M.code[board]).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1400); }); }}>{copied ? '복사했어요' : '복사'}</button></p>
             <pre className={s.code}><code>{M.code[board]}</code></pre>
             {(M.sim === 'temp' || M.sim === 'cutoff') && <p className={s.simNote}>라이브러리: Arduino IDE 라이브러리 매니저에서 <b>DHT sensor library</b>(Adafruit)를 설치합니다. 함께 깔리는 Adafruit Unified Sensor도 필요합니다.</p>}
             {board === 'esp32' && <p className={s.simNote}>ESP32는 Arduino IDE의 보드 매니저에서 esp32(Espressif) 패키지를 설치한 뒤 보드를 ESP32 Dev Module로 고릅니다.</p>}
+            {board === 'nodemcu' && <p className={s.simNote}>NodeMCU는 환경설정의 추가 보드 URL에 ESP8266 패키지 주소를 넣고 보드 매니저에서 esp8266을 설치한 뒤, 보드를 NodeMCU 1.0 (ESP-12E Module)으로 고릅니다. 코드의 D5 · D2 같은 이름은 이 보드 패키지가 GPIO 번호로 바꿔 줍니다.</p>}
           </div>
         )}
         {tab === 'serial' && (

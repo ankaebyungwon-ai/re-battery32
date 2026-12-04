@@ -28,7 +28,7 @@ export function endKind(board: BoardKey, e: End): Kind {
 
 /** 끝점 이름: 'Uno D13', 'LED 모듈 S' */
 export function endLabel(board: BoardKey, e: End): string {
-  if (e.startsWith('b:')) return `${board === 'uno' ? 'Uno' : 'ESP32'} ${e.slice(2)}`;
+  if (e.startsWith('b:')) return `${BOARDS[board].short} ${e.slice(2)}`;
   const [mod, pin] = e.slice(2).split('.');
   return `${MODULES[mod as keyof typeof MODULES]?.name ?? mod} ${pin}`;
 }
@@ -79,11 +79,11 @@ export function checkWiring(board: BoardKey, mission: Mission, wires: Wire[]): C
         continue;
       }
     }
-    // ESP32 입출력 핀은 3.3 V까지 — 5V 핀이나 전지 +(최대 4.2 V)가 닿으면 위험
-    if (board === 'esp32') {
-      const hot5 = (e: End) => e === 'b:5V' || endKind(board, e) === 'measP';
+    // 3.3 V 보드(ESP32 · NodeMCU)의 입출력 핀은 3.3 V까지 — 5 V 핀이나 전지 +(최대 4.2 V)가 닿으면 위험
+    if (BOARDS[board].logic === '3.3 V') {
+      const hot5 = (e: End) => (e.startsWith('b:') && BOARDS[board].hot.includes(e.slice(2))) || endKind(board, e) === 'measP';
       if ((hot5(w.a) && isBoardIo(board, w.b)) || (hot5(w.b) && isBoardIo(board, w.a))) {
-        danger.push({ wire: w, msg: `${la} ↔ ${lb}: ESP32 핀은 3.3 V까지입니다. 이보다 높은 전압이 들어가면 칩이 상합니다.` });
+        danger.push({ wire: w, msg: `${la} ↔ ${lb}: ${BOARDS[board].short} 핀은 3.3 V까지입니다. 이보다 높은 전압이 들어가면 칩이 상합니다.` });
         continue;
       }
       if (endKind(board, w.a) === 'flash' || endKind(board, w.b) === 'flash') {
@@ -105,10 +105,10 @@ export const blinkOn = (tMs: number) => Math.floor(tMs / 500) % 2 === 0;
 export const DIVIDER = 5;
 export function voltRead(board: BoardKey, cellV: number) {
   const pinV = cellV / DIVIDER;
-  const ref = board === 'uno' ? 5 : 3.3;
-  const max = board === 'uno' ? 1023 : 4095;
+  const { ref, max } = BOARDS[board].adc;
   const raw = Math.max(0, Math.min(max, Math.round((pinV / ref) * max)));
-  const back = board === 'uno' ? (raw * ref) / max * DIVIDER : Math.round(pinV * 1000) / 1000 * DIVIDER;
+  // ESP32 코드는 analogReadMilliVolts()로 mV를 바로 쓰고, Uno · NodeMCU 코드는 숫자에서 거꾸로 계산한다
+  const back = board === 'esp32' ? Math.round(pinV * 1000) / 1000 * DIVIDER : (raw * ref) / max * DIVIDER;
   return { pinV, raw, max, back, line: `ADC ${raw} → 전지 ${back.toFixed(2)} V` };
 }
 /** 18650 리튬이온 전지의 흔한 기준 (가정): 4.20 V 만충, 3.00 V 방전 끝 */

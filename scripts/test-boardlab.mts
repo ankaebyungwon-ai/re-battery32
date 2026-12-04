@@ -84,6 +84,12 @@ for (const k of BOARD_KEYS) for (const sn of F.SENSORS) {
   const placed = [{ id: 's1', n: sn.n }];
   const a = F.autoAssign(k, placed);
   const c = F.checkFree(k, placed, a.wires);
+  const analogs = Object.values(F.sigNeeds(sn)).filter((x) => x === 'analog').length;
+  if (k === 'nodemcu' && analogs > 1) {
+    // NodeMCU는 아날로그 입력이 A0 하나뿐 — 두 번째 아날로그 핀은 못 정하는 게 맞다
+    eq(`자유/${k} ${sn.n} 아날로그 ${analogs}개 → ${analogs - 1}개 못 정함`, a.unassigned.length, analogs - 1);
+    continue;
+  }
   eq(`자유/${k} ${sn.n} 자동 배선 통과`, [c.ok, a.unassigned, c.problems], [true, [], []]);
   const run = F.newRun('s1', sn.n); let lines = 0;
   for (let i = 0; i < 200; i++) if (F.stepRun(run, k, true)) lines++;
@@ -115,7 +121,27 @@ const esp3v = F.SENSORS.find((x) => F.sensorPins(x.n, 'esp32').some((p) => p.sup
 const e3 = F.sensorPins(esp3v.n, 'esp32').filter((p) => p.role !== 'nc').map((p) => ({ a: `m:s1.${p.idx}`, b: `b:${p.role === 'gnd' ? 'GND' : p.role === 'power' ? '5V' : (F.autoAssign('esp32', [{ id: 's1', n: esp3v.n }]).wires.find((w) => w.a === `m:s1.${p.idx}`)!.b.slice(2))}` }));
 eq(`ESP32 3.3V 센서(${esp3v.n})를 5V로 → 실패`, F.checkFree('esp32', [{ id: 's1', n: esp3v.n }], e3).ok, false);
 
-/* 7. 핀 색 — 같은 보드에 쓰는 색끼리 색약 시뮬레이션에서도 구분되는지 (Machado 2009, 심도 1.0) */
+/* 7. NodeMCU */
+const nm = BOARDS.nodemcu;
+eq('NodeMCU D 줄 순서', nm.headers.find((h) => h.id === 'R')!.pins.map((p) => p.name).join(' '), 'D0 D1 D2 D3 D4 3V3 GND D5 D6 D7 D8 RX TX GND 3V3');
+eq('NodeMCU A0 줄 순서', nm.headers.find((h) => h.id === 'L')!.pins.map((p) => p.name).join(' '), 'A0 RSV RSV SD3 SD2 SD1 CMD SD0 CLK GND 3V3 EN RST GND Vin');
+eq('NodeMCU 핀 30개', allPins(nm).length, 30);
+eq('NodeMCU Vin→D5 과전압', checkWiring('nodemcu', blink, [{ a: 'b:Vin', b: 'b:D5' }]).danger.length, 1);
+eq('NodeMCU 전지+→A0 과전압(3.2 V 넘음)', checkWiring('nodemcu', volt, [{ a: 'm:batt.+', b: 'b:A0' }]).danger.length, 1);
+eq('NodeMCU 플래시 핀', checkWiring('nodemcu', blink, [{ a: 'm:led.S', b: 'b:SD2' }]).danger.length, 1);
+eq('NodeMCU 4.20 V → ADC 269', voltRead('nodemcu', 4.2).raw, 269);
+eq('NodeMCU D0은 PWM 안 됨', F.unfit('nodemcu', 'D0', 'pwm') !== null, true);
+eq('NodeMCU A0는 디지털 안 됨', F.unfit('nodemcu', 'A0', 'in') !== null, true);
+eq('NodeMCU 아날로그는 A0만', F.unfit('nodemcu', 'D5', 'analog') !== null, true);
+const vib = F.autoAssign('nodemcu', [{ id: 's1', n: 5 }]);
+const vibCode = F.codeFor('nodemcu', 5, F.checkFree('nodemcu', [{ id: 's1', n: 5 }], vib.wires).assign.s1);
+eq('NodeMCU 인터럽트 함수는 IRAM_ATTR', /void IRAM_ATTR \w+\(/.test(vibCode), true);
+eq('NodeMCU 코드 115200 baud', vibCode.includes('Serial.begin(115200)'), true);
+const potCode = F.codeFor('nodemcu', pot.n, F.checkFree('nodemcu', [{ id: 's1', n: pot.n }], F.autoAssign('nodemcu', [{ id: 's1', n: pot.n }]).wires).assign.s1);
+eq('NodeMCU 아날로그 코드는 3.2 V 기준', potCode.includes('3200.0') && !potCode.includes('analogReadMilliVolts'), true);
+for (const m of MISSIONS) eq(`NodeMCU 미션 ${m.id} 코드 115200`, m.code.nodemcu.includes('Serial.begin(115200)') && !m.code.nodemcu.includes('9600'), true);
+
+/* 8. 핀 색 — 같은 보드에 쓰는 색끼리 색약 시뮬레이션에서도 구분되는지 (Machado 2009, 심도 1.0) */
 const M: Record<string, number[]> = {
   protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
   deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881],

@@ -9,7 +9,7 @@
  *  - Espressif ESP32 / ESP32-WROOM-32E 데이터시트
  */
 
-export type BoardKey = 'uno' | 'esp32';
+export type BoardKey = 'uno' | 'esp32' | 'nodemcu';
 export type PinKind = 'power' | 'gnd' | 'digital' | 'analog' | 'bus' | 'ctrl' | 'flash' | 'nc';
 
 export const PIN_KIND_LABEL: Record<PinKind, string> = {
@@ -25,13 +25,14 @@ export interface Header {
   id: string;
   x: number; z: number;          // 1번 핀 자리
   step: [number, number];        // 다음 핀까지 (dx, dz)
-  female: boolean;               // 암 헤더(Uno) / 수 헤더(ESP32, 핀이 아래로)
+  female: boolean;               // 암 헤더(Uno) / 수 헤더(ESP32 · NodeMCU, 핀이 아래로)
+  up?: boolean;                  // 수 헤더인데 핀이 위로 (Uno ICSP)
   pins: Pin[];
 }
 
 export type PartKind =
   | 'dip' | 'usbB' | 'qfn' | 'jack' | 'sot223' | 'cap' | 'header' | 'led' | 'tact' | 'xtal'
-  | 'module' | 'antenna' | 'microUsb' | 'smdBtn';
+  | 'module' | 'antenna' | 'microUsb' | 'smdBtn' | 'resPair';
 
 export interface Part {
   id: string;
@@ -43,6 +44,8 @@ export interface Part {
   size: [number, number, number]; // 가로(x) · 세로(z) · 높이(y) mm
   color?: string;
   headers?: string[];             // kind === 'header' 일 때 묶인 핀 줄
+  y?: number;                     // 기판 윗면보다 높이 놓일 때 (모듈 위 LED 등)
+  module?: { w: number; d: number; dx: number; color: string; lines: string[]; castN: number; castPitch: number; endN: number };
   desc: string;                   // 수업 · 선택 카드
   q: string;                      // 퀴즈 문제 ("~을 찾아보세요")
 }
@@ -62,6 +65,12 @@ export interface Board {
   silk: string;                   // 실크 인쇄 색
   holes: [number, number][];
   logic: string;
+  short: string;                  // 'Uno' · 'ESP32' · 'NodeMCU'
+  ide: string;                    // Arduino IDE 보드 이름
+  baud: number;
+  adc: { ref: number; max: number }; // 아날로그 입력 전 범위(V)와 최댓값
+  hot: string[];                  // 3.3 V 핀에 닿으면 안 되는 보드 전원 핀
+  style: { trace: string; via: string; labelOff: number; rowZ: number; decor: number; seed: number; qfn: string; ldo: string; bottom: string };
   quick: Spec[];
   specs: Spec[];
   strengths: string[];
@@ -100,6 +109,8 @@ const UNO: Board = {
   silk: '#f4f7f6',
   holes: [[-20.3, 24.1], [-19.0, -24.0], [31.8, 19.1], [31.8, -8.8]],
   logic: '5 V',
+  short: 'Uno', ide: 'Arduino Uno', baud: 9600, adc: { ref: 5, max: 1023 }, hot: [],
+  style: { trace: 'rgba(160,230,235,.16)', via: 'rgba(210,240,240,.35)', labelOff: 2.9, rowZ: 24.13, decor: 34, seed: 7, qfn: '16U2', ldo: '1117-5.0', bottom: 'UNO R3' },
   quick: [
     { k: '클럭', v: '16 MHz' }, { k: '플래시', v: '32 KB' }, { k: 'RAM', v: '2 KB' },
     { k: '핀', v: '디지털 14 + 아날로그 6' }, { k: '논리 전압', v: '5 V' }, { k: '무선', v: '없음' },
@@ -165,8 +176,8 @@ void loop() {
     { id: 'digLo', x: 13.9, z: -24.13, step: [P, 0], female: true, pins: pins('D7 D6 D5 D4 D3 D2 D1 D0', unoDigital, UNO_NOTES) },
     { id: 'power', x: -6.36, z: 24.13, step: [P, 0], female: true, pins: pins('NC IOREF RESET 3.3V 5V GND GND Vin', (n) => (n === 'NC' ? 'nc' : n === 'GND' ? 'gnd' : n === 'RESET' ? 'ctrl' : 'power'), UNO_NOTES) },
     { id: 'analog', x: 16.5, z: 24.13, step: [P, 0], female: true, pins: pins('A0 A1 A2 A3 A4 A5', 'analog', UNO_NOTES) },
-    { id: 'icspA', x: 29.6, z: -P, step: [0, P], female: false, pins: pins('MISO SCK RESET', (n) => (n === 'RESET' ? 'ctrl' : 'bus'), UNO_NOTES) },
-    { id: 'icspB', x: 29.6 + P, z: -P, step: [0, P], female: false, pins: pins('5V MOSI GND', (n) => (n === '5V' ? 'power' : n === 'GND' ? 'gnd' : 'bus'), UNO_NOTES) },
+    { id: 'icspA', x: 29.6, z: -P, step: [0, P], female: false, up: true, pins: pins('MISO SCK RESET', (n) => (n === 'RESET' ? 'ctrl' : 'bus'), UNO_NOTES) },
+    { id: 'icspB', x: 29.6 + P, z: -P, step: [0, P], female: false, up: true, pins: pins('5V MOSI GND', (n) => (n === '5V' ? 'power' : n === 'GND' ? 'gnd' : 'bus'), UNO_NOTES) },
   ],
   silkText: [
     { t: 'UNO', x: 6, z: -9, size: 7 },
@@ -260,6 +271,8 @@ const ESP32: Board = {
   silk: '#e9ecef',
   holes: [],
   logic: '3.3 V',
+  short: 'ESP32', ide: 'ESP32 Dev Module', baud: 115200, adc: { ref: 3.3, max: 4095 }, hot: ['5V'],
+  style: { trace: 'rgba(255,255,255,.07)', via: 'rgba(200,200,200,.18)', labelOff: 2.3, rowZ: 12.7, decor: 18, seed: 11, qfn: 'CP2102N', ldo: 'LDO 3V3', bottom: 'DevKitC V4' },
   quick: [
     { k: '클럭', v: '최대 240 MHz × 2코어' }, { k: '플래시', v: '4 MB' }, { k: 'RAM', v: '520 KB' },
     { k: '핀', v: '38개 (플래시 전용 6개)' }, { k: '논리 전압', v: '3.3 V' }, { k: '무선', v: 'Wi-Fi + 블루투스' },
@@ -336,6 +349,7 @@ void loop() {
   ],
   parts: [
     { id: 'module', no: 1, name: 'ESP32-WROOM-32E 모듈', short: 'WROOM-32E', kind: 'module', at: [-13.8, 0], size: [17.4, 15.4, 3.2],
+      module: { w: 25.5, d: 18, dx: -3.45, color: '#1b2633', lines: ['ESP32-WROOM-32E', 'Espressif', '4MB FLASH'], castN: 14, castPitch: 1.27, endN: 0 },
       desc: '금속 덮개 안에 ESP32 칩, 4 MB 플래시, 40 MHz 크리스털이 들어 있습니다. 측정 · 판정 · Wi-Fi를 모두 이 모듈이 합니다.',
       q: 'ESP32 칩이 든 금속 덮개 모듈' },
     { id: 'antenna', no: 2, name: 'PCB 안테나', short: '안테나', kind: 'antenna', at: [-26.6, 0], size: [6.6, 18, 0.9],
@@ -368,8 +382,161 @@ void loop() {
   ],
 };
 
-export const BOARDS: Record<BoardKey, Board> = { uno: UNO, esp32: ESP32 };
-export const BOARD_KEYS: BoardKey[] = ['uno', 'esp32'];
+
+/* ───────────── NodeMCU 1.0 (ESP-12E, Amica 판) ───────────── */
+const nodeKind = (n: string): PinKind => {
+  if (n === 'GND') return 'gnd';
+  if (n === '3V3' || n === 'Vin') return 'power';
+  if (n === 'EN' || n === 'RST') return 'ctrl';
+  if (n === 'RSV') return 'nc';
+  if (['SD0', 'SD1', 'SD2', 'SD3', 'CMD', 'CLK'].includes(n)) return 'flash';
+  if (n === 'A0') return 'analog';
+  if (n === 'RX' || n === 'TX') return 'bus';
+  return 'digital';
+};
+const NODE_NOTES: Record<string, string> = {
+  D0: 'GPIO16 · 인터럽트 · PWM · I²C 안 됨, 깊은 잠에서 깨우기용 · 보드 LED',
+  D1: 'GPIO5 · I²C SCL (기본)', D2: 'GPIO4 · I²C SDA (기본)',
+  D3: 'GPIO0 · FLASH 버튼과 같은 선 · 켤 때 HIGH여야 함', D4: 'GPIO2 · 모듈 파란 LED · 켤 때 HIGH여야 함',
+  D5: 'GPIO14 · SPI SCK', D6: 'GPIO12 · SPI MISO', D7: 'GPIO13 · SPI MOSI', D8: 'GPIO15 · 켤 때 LOW여야 함',
+  RX: 'GPIO3 · USB 통신과 함께 씀', TX: 'GPIO1 · USB 통신과 함께 씀',
+  A0: '유일한 아날로그 입력 · 보드 분배 저항으로 0~3.2 V', Vin: 'USB 5 V가 나옴 (또는 5 V 입력)', '3V3': '3.3 V 출력',
+  EN: '칩 켜기', RST: 'LOW면 재시작', RSV: '연결 없음',
+  SD3: 'GPIO10 · 내부 플래시', SD2: 'GPIO9 · 내부 플래시', SD1: 'GPIO8 · 내부 플래시', CMD: 'GPIO11 · 내부 플래시', SD0: 'GPIO7 · 내부 플래시', CLK: 'GPIO6 · 내부 플래시',
+};
+/** NodeMCU 핀 이름 → ESP8266 GPIO 번호 (코드에 쓰는 번호) */
+export const NODE_GPIO: Record<string, number> = { D0: 16, D1: 5, D2: 4, D3: 0, D4: 2, D5: 14, D6: 12, D7: 13, D8: 15, RX: 3, TX: 1 };
+
+const NODEMCU: Board = {
+  key: 'nodemcu',
+  name: 'NodeMCU 1.0 (ESP8266)',
+  maker: 'NodeMCU · Amica',
+  year: '2015',
+  tagline: '몇 천 원짜리 Wi-Fi 보드',
+  intro: 'ESP8266 칩이 든 ESP-12E 모듈을 브레드보드에 꽂기 좋게 얹은 오픈 하드웨어 보드입니다. 작고 싸고 Wi-Fi가 있어서, 측정값을 휴대폰이나 서버로 보내는 작은 장치에 많이 씁니다. 대신 아날로그 입력이 A0 하나뿐이고, 보드에 적힌 D1 · D2가 칩의 GPIO 번호와 다릅니다.',
+  size: [49, 26],
+  pcb: '#141619',
+  silk: '#eef0f2',
+  holes: [[-22.2, -10.6], [-22.2, 10.6], [22.2, -10.6], [22.2, 10.6]],
+  logic: '3.3 V',
+  short: 'NodeMCU', ide: 'NodeMCU 1.0 (ESP-12E Module)', baud: 115200, adc: { ref: 3.2, max: 1023 }, hot: ['Vin'],
+  style: { trace: 'rgba(255,255,255,.06)', via: 'rgba(210,210,210,.16)', labelOff: 2.2, rowZ: 11.43, decor: 14, seed: 13, qfn: 'CP2102', ldo: 'AMS1117 3.3', bottom: 'NodeMCU 1.0' },
+  quick: [
+    { k: '클럭', v: '80 MHz (160까지)' }, { k: '플래시', v: '4 MB' }, { k: 'RAM', v: '약 80 KB' },
+    { k: '핀', v: 'GPIO 11 + A0' }, { k: '논리 전압', v: '3.3 V' }, { k: '무선', v: 'Wi-Fi' },
+  ],
+  specs: [
+    { k: '모듈 · 칩', v: 'ESP-12E (ESP8266EX, 32비트 Tensilica L106)' },
+    { k: '클럭', v: '80 MHz (160 MHz까지)' },
+    { k: '플래시 메모리', v: '4 MB' },
+    { k: 'RAM', v: '데이터용 약 80 KB (Wi-Fi가 일부를 씀)' },
+    { k: '디지털 핀', v: '11개 (D0~D8, RX, TX) — 이름표와 GPIO 번호가 다름' },
+    { k: '아날로그 입력', v: 'A0 하나 · 10비트 (0~1023), 보드 분배 저항으로 0~3.2 V' },
+    { k: '논리 전압', v: '3.3 V — 5 V 신호를 넣으면 안 됨' },
+    { k: '전원', v: '마이크로 USB 5 V, 또는 Vin' },
+    { k: '핀당 전류', v: '12 mA 안쪽 (칩 데이터시트)' },
+    { k: '무선', v: 'Wi-Fi 802.11 b/g/n (2.4 GHz), 블루투스 없음' },
+    { k: '통신', v: 'UART · I²C(소프트웨어) · SPI' },
+    { k: '컴퓨터 연결', v: '마이크로 USB, CP2102 USB-UART 칩' },
+    { k: '크기', v: '약 49 × 26 mm (Amica 판), 핀 줄 간격 22.86 mm' },
+  ],
+  strengths: [
+    'Wi-Fi가 들어 있는데 보드가 아주 싸고 작습니다.',
+    'Arduino IDE에 ESP8266 보드 패키지만 더하면 Uno와 거의 같은 코드로 씁니다.',
+    '깊은 잠(deep sleep) 모드로 전지 하나로 오래 돌릴 수 있습니다.',
+    '자료와 예제가 많습니다. ESP32보다 먼저 나와 오래 쓰였습니다.',
+  ],
+  pitfalls: [
+    '보드에 적힌 이름(D1)과 칩의 GPIO 번호(5)가 다릅니다. 코드에서는 D1처럼 보드 이름을 그대로 쓰는 것이 안전합니다.',
+    '아날로그 입력은 A0 하나뿐이고 3.2 V를 넘기면 안 됩니다. 센서가 여러 개면 멀티플렉서나 ADC 칩을 씁니다.',
+    'D3 · D4는 켤 때 HIGH, D8은 LOW여야 부팅됩니다. 이 핀에 버튼 · 릴레이를 달면 켜지지 않을 수 있습니다.',
+    'D0(GPIO16)은 인터럽트 · PWM · I²C가 안 됩니다. 깊은 잠에서 깨울 때는 D0을 RST에 잇습니다.',
+    'SD0~SD3 · CMD · CLK는 내부 플래시가 쓰는 핀이라 건드리지 않습니다.',
+  ],
+  pinGroups: [
+    { title: '전원', body: 'Vin은 USB에서 들어온 5 V가 그대로 나오는 핀(또는 5 V 입력), 3V3은 보드의 AMS1117이 만든 3.3 V입니다. 3V3 · GND가 양쪽 줄에 여러 개 있습니다.' },
+    { title: '디지털 핀', body: 'D0~D8은 0 V / 3.3 V로 입력 · 출력을 합니다. D0을 뺀 핀은 PWM(analogWrite)과 인터럽트가 됩니다. 코드에서는 D5처럼 보드 이름을 그대로 씁니다.' },
+    { title: '아날로그 입력', body: 'A0 하나뿐입니다. 칩의 ADC는 0~1 V지만, 보드에 220 kΩ · 100 kΩ 분배 저항이 있어서 A0 핀 기준 약 0~3.2 V를 0~1023으로 읽습니다.' },
+    { title: '통신선', body: 'I²C는 D2(SDA) · D1(SCL)이 기본, SPI는 D5~D8, UART는 RX · TX(USB와 함께 씀)입니다.' },
+    { title: '제어', body: 'RST 버튼은 재시작, FLASH 버튼은 D3(GPIO0)과 이어져 업로드 모드에 씁니다. 대개 자동으로 들어갑니다.' },
+  ],
+  firstCode: {
+    title: '첫 스케치: 모듈의 파란 LED 깜빡이기',
+    code: `// NodeMCU 1.0에서 LED_BUILTIN 은 D4(GPIO2), 모듈의 파란 LED예요.
+// 이 LED는 LOW일 때 켜져요(거꾸로).
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, LOW);   // 켜짐
+  Serial.println("켜짐");
+  delay(500);
+  digitalWrite(LED_BUILTIN, HIGH);  // 꺼짐
+  Serial.println("꺼짐");
+  delay(500);
+}`,
+  },
+  here: '작업대 미션 · 자유 배선',
+  facts: [
+    'NodeMCU는 원래 ESP8266에서 Lua 언어를 돌리는 펌웨어 이름이었습니다. 지금은 대부분 Arduino IDE로 C++ 코드를 올립니다.',
+    'ESP-12E 모듈 한쪽 끝의 구불구불한 금속선이 Wi-Fi 안테나입니다. 그래서 모듈이 보드 끝에 걸쳐 있습니다.',
+  ],
+  headers: [
+    { id: 'R', x: -17.78, z: -11.43, step: [P, 0], female: false, pins: pins('D0 D1 D2 D3 D4 3V3 GND D5 D6 D7 D8 RX TX GND 3V3', nodeKind, NODE_NOTES) },
+    { id: 'L', x: -17.78, z: 11.43, step: [P, 0], female: false, pins: pins('A0 RSV RSV SD3 SD2 SD1 CMD SD0 CLK GND 3V3 EN RST GND Vin', nodeKind, NODE_NOTES) },
+  ],
+  silkText: [
+    { t: 'NodeMCU 1.0', x: 7.5, z: -3.4, size: 1.9 },
+    { t: 'ESP-12E', x: 7.5, z: -0.9, size: 1.4 },
+    { t: 'RST', x: 17.4, z: -7.6, size: 1.3 },
+    { t: 'FLASH', x: 16.8, z: 7.6, size: 1.3 },
+    { t: 'CP2102', x: 9.5, z: 6.4, size: 1.2 },
+  ],
+  parts: [
+    { id: 'module', no: 1, name: 'ESP-12E 모듈 (ESP8266)', short: 'ESP-12E', kind: 'module', at: [-9, 0], size: [15.5, 12, 3.0],
+      module: { w: 24, d: 16, dx: -3.6, color: '#0f1319', lines: ['ESP8266MOD', 'ISM 2.4GHz', 'PA +25dBm', '802.11b/g/n'], castN: 8, castPitch: 2.0, endN: 6 },
+      desc: '금속 덮개 안에 ESP8266EX 칩, 4 MB 플래시, 26 MHz 크리스털이 들어 있습니다. 측정 · 판정 · Wi-Fi를 모두 이 모듈이 합니다. 가장자리의 반쪽 구멍(캐스텔레이션)으로 보드에 납땜되어 있습니다.',
+      q: 'ESP8266 칩이 든 금속 덮개 모듈' },
+    { id: 'antenna', no: 2, name: 'PCB 안테나', short: '안테나', kind: 'antenna', at: [-21.1, 0], size: [6.4, 15, 0.9],
+      desc: '모듈 끝의 구불구불한 구리선이 Wi-Fi 안테나입니다. 손이나 금속 케이스가 가까이 있으면 전파가 약해집니다.',
+      q: 'Wi-Fi 전파를 내는 구불구불한 선' },
+    { id: 'ledMod', no: 3, name: '모듈 파란 LED (D4)', short: '모듈 LED', kind: 'led', at: [-17.4, -6.6], size: [1.6, 0.8, 0.6], color: '#2f7bff', y: 0.8,
+      desc: 'D4(GPIO2)에 이어진 모듈의 파란 LED입니다. LOW일 때 켜집니다. 업로드할 때도 깜빡입니다.',
+      q: 'D4에 이어진 모듈 위의 작은 LED' },
+    { id: 'uart', no: 4, name: 'CP2102 USB-UART 칩', short: 'CP2102', kind: 'qfn', at: [9.5, 3], size: [5, 5, 0.9],
+      desc: '컴퓨터 USB를 ESP8266의 직렬 통신(UART)으로 바꿉니다. 컴퓨터에 CP210x 드라이버가 있어야 포트가 보입니다. 값싼 판(LoLin 등)은 CH340을 씁니다.',
+      q: 'USB를 직렬 통신으로 바꾸는 칩' },
+    { id: 'usb', no: 5, name: '마이크로 USB 포트', short: '마이크로 USB', kind: 'microUsb', at: [23.2, 0], size: [5.8, 7.6, 2.9],
+      desc: '전원(5 V)과 업로드 · 시리얼 통신이 모두 이 포트로 들어옵니다. 충전 전용 케이블은 데이터선이 없어 포트가 안 보입니다.',
+      q: '케이블을 꽂는 마이크로 USB 포트' },
+    { id: 'ldo', no: 6, name: 'AMS1117-3.3 레귤레이터', short: '3.3 V 레귤레이터', kind: 'sot223', at: [14.2, -4.6], size: [6.5, 7, 1.8],
+      desc: 'USB의 5 V를 3.3 V로 낮춥니다. Wi-Fi가 전파를 보낼 때 전류가 순간 크게 늘어, 3V3 핀에 센서를 많이 달면 전압이 출렁일 수 있습니다.',
+      q: '5 V를 3.3 V로 낮추는 부품' },
+    { id: 'rst', no: 7, name: 'RST 버튼', short: 'RST', kind: 'smdBtn', at: [21.2, -7.6], size: [4.6, 3.6, 1.8],
+      desc: '누르면 칩이 재시작합니다. Uno의 RESET, ESP32의 EN 버튼과 같은 역할입니다.',
+      q: '칩을 재시작하는 RST 버튼' },
+    { id: 'flash', no: 8, name: 'FLASH 버튼', short: 'FLASH', kind: 'smdBtn', at: [21.2, 7.6], size: [4.6, 3.6, 1.8],
+      desc: 'D3(GPIO0)과 이어져 있습니다. 누른 채로 RST를 누르면 업로드 모드로 들어갑니다. 프로그램에서 입력 버튼으로도 쓸 수 있습니다.',
+      q: '업로드 모드로 들어갈 때 누르는 버튼' },
+    { id: 'ledBoard', no: 9, name: '보드 LED (D0)', short: '보드 LED', kind: 'led', at: [4.2, -7.4], size: [1.6, 0.8, 0.6], color: '#2f7bff',
+      desc: 'D0(GPIO16)에 이어진 보드의 LED입니다. 이것도 LOW일 때 켜집니다.',
+      q: 'D0에 이어진 보드 위의 LED' },
+    { id: 'divider', no: 10, name: 'A0 분배 저항 (220 kΩ · 100 kΩ)', short: 'A0 분배 저항', kind: 'resPair', at: [1.6, 8.2], size: [3.4, 3.0, 0.5],
+      desc: '칩의 ADC는 0~1 V만 읽어서, 저항 두 개로 A0 핀 전압을 약 1/3.2로 줄여 줍니다. 그래서 A0 핀 기준으로 0~3.2 V를 읽을 수 있습니다.',
+      q: 'A0 전압을 줄여 주는 저항 두 개' },
+    { id: 'rowD', no: 11, name: 'D 핀 줄 (D0~D8 · RX · TX)', short: 'D 핀 줄', kind: 'header', headers: ['R'], at: [0, -11.43], size: [38.1, 2.54, 2.5],
+      desc: 'D0~D8, RX · TX와 3V3 · GND가 있는 줄입니다. 센서와 모듈 신호선은 대부분 이 줄에 꽂습니다.',
+      q: 'D0부터 D8까지 있는 핀 줄' },
+    { id: 'rowA', no: 12, name: 'A0 · 전원 핀 줄', short: 'A0 핀 줄', kind: 'header', headers: ['L'], at: [0, 11.43], size: [38.1, 2.54, 2.5],
+      desc: 'A0, 플래시 전용 핀(SD0~SD3 · CMD · CLK), EN · RST, Vin이 있는 줄입니다. 쓸 핀은 A0 · Vin · 3V3 · GND 정도입니다.',
+      q: 'A0에서 시작해 Vin으로 끝나는 핀 줄' },
+  ],
+};
+
+export const BOARDS: Record<BoardKey, Board> = { uno: UNO, esp32: ESP32, nodemcu: NODEMCU };
+export const BOARD_KEYS: BoardKey[] = ['uno', 'esp32', 'nodemcu'];
 
 /** 핀 줄의 i번째 핀 자리 (x, z) */
 export const pinPos = (h: Header, i: number): [number, number] => [h.x + i * h.step[0], h.z + i * h.step[1]];
@@ -384,4 +551,4 @@ export function allPins(b: Board): PinRef[] {
 }
 
 /** 따로 떼어 낼 수 없는 부품 → 함께 움직이는 부품 (조립 접시에 따로 나오지 않는다) */
-export const ATTACHED: Record<string, string> = { antenna: 'module' };
+export const ATTACHED: Record<string, string> = { antenna: 'module', ledMod: 'module' };

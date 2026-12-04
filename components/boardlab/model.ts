@@ -105,7 +105,7 @@ function buildPart(b: Board, p: Part, pins: THREE.Mesh[]): THREE.Group {
     }
     case 'qfn': {
       const body = box(w, h, d, plastic('#2a2c30'), 0.15); body.position.y = h / 2; g.add(body);
-      g.add(topText(w * 0.9, d * 0.6, [{ t: b.key === 'uno' ? '16U2' : 'USB·UART', size: 0.8, color: '#b7bcc2' }], h));
+      g.add(topText(w * 0.9, d * 0.6, [{ t: b.style.qfn, size: 0.8, color: '#b7bcc2' }], h));
       const pad = metal('#c9ccd0');
       for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
         const a = box(0.3, 0.2, 0.5, pad); a.position.set(-1.9 + i * 0.76, 0.1, s * (d / 2 + 0.15)); g.add(a);
@@ -123,7 +123,7 @@ function buildPart(b: Board, p: Part, pins: THREE.Mesh[]): THREE.Group {
       const body = box(6.5, 1.6, 3.5, plastic('#1e2023'), 0.15); body.position.set(0, 0.8, 0.9); g.add(body);
       const tab = box(3.2, 0.25, 2.2, metal('#c9ccd0')); tab.position.set(0, 0.12, -2.3); g.add(tab);
       for (const x of [-2.3, 0, 2.3]) { const l = box(0.7, 0.25, 1.6, metal('#c9ccd0')); l.position.set(x, 0.12, 3.2); g.add(l); }
-      const label = topText(5.6, 2.6, [{ t: b.key === 'uno' ? '1117-5.0' : 'LDO 3V3', size: 0.7, color: '#aeb3b9' }], 1.6);
+      const label = topText(5.6, 2.6, [{ t: b.style.ldo, size: 0.62, color: '#aeb3b9' }], 1.6);
       label.position.z = 0.9; g.add(label);
       break;
     }
@@ -162,28 +162,45 @@ function buildPart(b: Board, p: Part, pins: THREE.Mesh[]): THREE.Group {
     }
     case 'module': {
       // 모듈 기판(안테나까지 이어짐)은 이 부품에 넣고, 금속 덮개를 올린다
-      const mpcb = box(25.5, 0.8, 18, std('#1b2633', { roughness: 0.6 }));
-      mpcb.position.set(-3.45 + 0, 0.4, 0); g.add(mpcb);
-      const shield = box(w, h - 0.8, d, metal('#c7cbd0', 0.3), 0.25);
+      const M = p.module!;
+      const mpcb = box(M.w, 0.8, M.d, std(M.color, { roughness: 0.55 }), 0.15);
+      mpcb.position.set(M.dx, 0.4, 0); g.add(mpcb);
+      const shield = box(w, h - 0.8, d, metal('#c9cdd2', 0.34), 0.3);
       shield.position.y = 0.8 + (h - 0.8) / 2; g.add(shield);
-      g.add(topText(w * 0.86, d * 0.7, [
-        { t: 'ESP32-WROOM-32E', size: 1.15, color: '#4b5158' },
-        { t: 'Espressif', size: 0.9, color: '#5d636a' },
-        { t: '4MB FLASH', size: 0.8, color: '#5d636a' },
-      ], h));
-      // 모듈 가장자리 납땜 자리
+      // 덮개 둘레의 살짝 낮은 테 (프레스 자국)
+      const rim = box(w - 0.9, 0.05, d - 0.9, metal('#bcc1c7', 0.45));
+      rim.position.y = h + 0.02; g.add(rim);
+      g.add(topText(w * 0.86, d * 0.78, M.lines.map((t, i) => ({ t, size: i === 0 ? 1.15 : 0.82, color: i === 0 ? '#3f454c' : '#565c63' })), h + 0.05));
+      // 모듈 가장자리 반쪽 구멍 납땜 자리 (캐스텔레이션) — 긴 두 변 + 안테나 반대쪽 끝
       const cast = gold();
-      for (let i = 0; i < 14; i++) for (const s of [-1, 1]) { const c = box(0.6, 0.85, 0.5, cast); c.position.set(-15.3 + i * 1.27 + 6.2, 0.42, s * 9); g.add(c); }
+      const x0 = M.dx + M.w / 2 - 1.0;   // 안테나 반대쪽 끝에서부터
+      for (let i = 0; i < M.castN; i++) for (const sg of [-1, 1]) {
+        const c = box(0.7, 0.85, 0.55, cast); c.position.set(x0 - i * M.castPitch, 0.42, sg * (M.d / 2)); g.add(c);
+      }
+      for (let i = 0; i < M.endN; i++) {
+        const c = box(0.55, 0.85, 0.7, cast); c.position.set(M.dx + M.w / 2, 0.42, (i - (M.endN - 1) / 2) * M.castPitch); g.add(c);
+      }
       break;
     }
     case 'antenna': {
-      const tr = gold();
+      // 구불구불한 안테나 선 (모듈 기판 끝, 위에서 본 모양) — 크기에 맞춰 늘어남
+      const tr = std('#c9a24e', { metalness: 0.8, roughness: 0.35 });
       const y = 0.83;
       const lane = (x: number, z: number, lw: number, ld: number) => { const m = box(lw, 0.06, ld, tr); m.position.set(x, y, z); g.add(m); };
-      // 구불구불한 안테나 선 (모듈 기판 끝, 위에서 본 모양)
-      const xs = [-2.4, -1.2, 0, 1.2, 2.4];
-      xs.forEach((x, i) => { lane(x, 0, 0.45, 12); if (i < xs.length - 1) lane(x + 0.6, i % 2 ? 6 : -6, 1.65, 0.45); });
-      lane(2.4 + 0.6, -6, 1.6, 0.45);
+      const n = Math.max(3, Math.floor((w - 1.4) / 1.2));
+      const L = d * 0.68;
+      const xs = Array.from({ length: n }, (_, i) => -((n - 1) * 1.2) / 2 + i * 1.2);
+      xs.forEach((x, i) => { lane(x, 0, 0.42, L); if (i < xs.length - 1) lane(x + 0.6, i % 2 ? L / 2 : -L / 2, 1.62, 0.42); });
+      lane(xs[xs.length - 1] + 0.9, (n - 1) % 2 ? L / 2 : -L / 2, 1.2, 0.42);
+      break;
+    }
+    case 'resPair': {
+      // 0603 칩 저항 두 개: 검은 몸통 + 은색 양 끝
+      for (const sx of [-0.9, 0.9]) {
+        const body = box(0.9, 0.42, 1.7, std('#1b1c1f', { roughness: 0.5 })); body.position.set(sx, 0.21, 0); g.add(body);
+        for (const sz of [-1, 1]) { const e = box(0.92, 0.45, 0.32, metal('#d0d3d7', 0.3)); e.position.set(sx, 0.22, sz * 0.95); g.add(e); }
+      }
+      g.add(topText(2.6, 0.9, [{ t: '224 104', size: 0.42, color: '#c9ccd0' }], 0.44));
       break;
     }
     case 'microUsb': {
@@ -215,7 +232,7 @@ function buildPart(b: Board, p: Part, pins: THREE.Mesh[]): THREE.Group {
             hole.userData = { pin: `${hid}.${i}`, name: pin.name, kind: pin.kind, note: pin.note ?? '' };
             pins.push(hole); g.add(hole);
           });
-        } else if (b.key === 'uno') {
+        } else if (hd.up) {
           // ICSP: 수 헤더, 핀이 위로
           const base = box(2.54, 2.5, 2.54 * n, plastic('#141518'));
           base.position.set(cx, 1.25, cz); g.add(base);
@@ -227,15 +244,19 @@ function buildPart(b: Board, p: Part, pins: THREE.Mesh[]): THREE.Group {
             pins.push(post); g.add(post);
           });
         } else {
-          // ESP32: 핀이 아래로. 기판 아래 플라스틱 받침 + 윗면 납땜 자리
-          const strip = box(len, 2.5, 2.54, plastic('#141518'));
+          // ESP32 · NodeMCU: 핀이 아래로. 기판 아래 플라스틱 받침 + 윗면 볼록한 납땜
+          const strip = box(len, 2.5, 2.54, plastic('#141518'), 0.15);
           strip.position.set(cx, -PCB_T - 1.25, cz); g.add(strip);
+          const tin = std('#dfe2e6', { metalness: 0.9, roughness: 0.22 });
           hd.pins.forEach((pin, i) => {
             const [px, pz] = pinPos(hd, i);
             const post = box(0.64, 8.6, 0.64, gold());
             post.position.set(px - p.at[0], -PCB_T - 4.3 + 0.6, pz - p.at[1]); g.add(post);
-            const pad = cyl(0.85, 0.35, std('#d9dde1', { metalness: 0.85, roughness: 0.3 }), 16);
-            pad.position.set(px - p.at[0], 0.18, pz - p.at[1]);
+            const ring = cyl(0.95, 0.06, std('#c9a24e', { metalness: 0.8, roughness: 0.35 }), 20);
+            ring.position.set(px - p.at[0], 0.03, pz - p.at[1]); g.add(ring);
+            const pad = new THREE.Mesh(new THREE.SphereGeometry(0.82, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), tin.clone());
+            pad.scale.y = 0.55; pad.castShadow = true;
+            pad.position.set(px - p.at[0], 0.02, pz - p.at[1]);
             pad.userData = { pin: `${hid}.${i}`, name: pin.name, kind: pin.kind, note: pin.note ?? '' };
             pins.push(pad); g.add(pad);
           });
@@ -257,10 +278,10 @@ function pcbTop(b: Board) {
   return canvasTex(W * K, D * K, (g) => {
     g.fillStyle = b.pcb; g.fillRect(0, 0, W * K, D * K);
     // 배선 무늬 (장식, 실제 배선 아님)
-    const r = rng(b.key === 'uno' ? 7 : 11);
+    const r = rng(b.style.seed);
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (let i = 0; i < 70; i++) {
-      g.strokeStyle = b.key === 'uno' ? 'rgba(160,230,235,.16)' : 'rgba(255,255,255,.07)';
+      g.strokeStyle = b.style.trace;
       g.lineWidth = (0.25 + r() * 0.35) * K;
       let x = -W / 2 + r() * W, z = -D / 2 + r() * D;
       g.beginPath(); g.moveTo(X(x), Z(z));
@@ -271,16 +292,16 @@ function pcbTop(b: Board) {
         g.lineTo(X(x), Z(z));
       }
       g.stroke();
-      g.fillStyle = b.key === 'uno' ? 'rgba(210,240,240,.35)' : 'rgba(200,200,200,.18)';
+      g.fillStyle = b.style.via;
       g.beginPath(); g.arc(X(x), Z(z), 0.45 * K, 0, Math.PI * 2); g.fill();
     }
     // 부품 자리 테두리 (조립할 때 어디에 놓는지 보이는 실크)
-    g.strokeStyle = b.silk; g.lineWidth = 0.22 * K; g.globalAlpha = 0.85;
+    g.strokeStyle = b.silk; g.lineWidth = 0.16 * K; g.globalAlpha = 0.6;
     for (const p of b.parts) {
       if (p.kind === 'antenna' || p.kind === 'led') continue;
-      const [w, d] = p.kind === 'dip' ? [p.size[0] + 2.6, p.size[1] + 3] : p.kind === 'module' ? [25.5, 18] : [p.size[0] + 0.8, p.size[1] + 0.8];
-      const cx = p.kind === 'module' ? p.at[0] - 3.45 : p.at[0];
-      if (p.kind === 'header') continue;
+      if (p.kind === 'header' || p.kind === 'resPair' || p.y) continue;
+      const [w, d] = p.kind === 'dip' ? [p.size[0] + 2.6, p.size[1] + 3] : p.module ? [p.module.w, p.module.d] : [p.size[0] + 0.8, p.size[1] + 0.8];
+      const cx = p.module ? p.at[0] + p.module.dx : p.at[0];
       g.strokeRect(X(cx - w / 2), Z(p.at[1] - d / 2), w * K, d * K);
     }
     g.globalAlpha = 1;
@@ -291,11 +312,11 @@ function pcbTop(b: Board) {
         const [px, pz] = pinPos(hd, i);
         g.fillStyle = '#d7b45a'; g.beginPath(); g.arc(X(px), Z(pz), 0.95 * K, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#2a2016'; g.beginPath(); g.arc(X(px), Z(pz), 0.45 * K, 0, Math.PI * 2); g.fill();
-        if (hd.id.startsWith('icsp')) return;
+        if (hd.up || pin.name === 'RSV') return;
         const label = pin.name.replace(/^IO/, '');
         g.save();
         g.fillStyle = b.silk; g.font = `600 ${1.05 * K}px "IBM Plex Mono", monospace`;
-        const off = b.key === 'uno' ? (pz < 0 ? 2.9 : -2.9) : (pz < 0 ? 2.3 : -2.3);
+        const off = pz < 0 ? b.style.labelOff : -b.style.labelOff;
         g.translate(X(px), Z(pz + off)); g.rotate(-Math.PI / 2);
         g.fillText(label, 0, 0);
         g.restore();
@@ -329,7 +350,7 @@ function pcbBottom(b: Board) {
       g.beginPath(); g.arc(X(p.at[0] - p.size[0] / 2 + 1.27 + i * 2.54), Z(p.at[1] + s * 3.81), 0.9 * K, 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = b.silk; g.font = `700 ${3 * K}px "IBM Plex Mono", monospace`; g.textAlign = 'center';
-    g.save(); g.translate(X(0), Z(0)); g.scale(-1, 1); g.fillText(b.key === 'uno' ? 'UNO R3' : 'DevKitC V4', 0, 0); g.restore();
+    g.save(); g.translate(X(0), Z(0)); g.scale(-1, 1); g.fillText(b.style.bottom, 0, 0); g.restore();
   });
 }
 
@@ -338,30 +359,36 @@ export function buildBoard(b: Board): BuiltBoard {
   const [W, D] = b.size;
   const disposables: { dispose(): void }[] = [];
 
-  const pcbMat = std(b.pcb, { roughness: 0.5 });
-  const pcb = box(W, PCB_T, D, pcbMat, 0.6);
+  // 기판 단면은 유리섬유(FR4) 색, 위아래 면은 무늬 판으로 덮는다
+  const pcbMat = std('#a99a6b', { roughness: 0.85 });
+  const pcb = box(W, PCB_T, D, pcbMat, 0.5);
   pcb.position.y = -PCB_T / 2; pcb.userData.part = '__pcb'; root.add(pcb);
   const topTex = pcbTop(b);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.3, D - 0.3), new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.48 }));
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.12, D - 0.12), new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.42, metalness: 0.05 }));
   top.rotation.x = -Math.PI / 2; top.position.y = 0.005; top.receiveShadow = true; top.userData.part = '__pcb'; root.add(top);
   const botTex = pcbBottom(b);
-  const bot = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.3, D - 0.3), new THREE.MeshStandardMaterial({ map: botTex, roughness: 0.6 }));
+  const bot = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.12, D - 0.12), new THREE.MeshStandardMaterial({ map: botTex, roughness: 0.55 }));
   bot.rotation.x = Math.PI / 2; bot.position.y = -PCB_T - 0.005; bot.userData.part = '__pcb'; root.add(bot);
   disposables.push(topTex, botTex);
 
   // 장식용 작은 칩 부품(저항 · 콘덴서) — 부품 번호 없음
-  const r = rng(b.key === 'uno' ? 3 : 5);
-  const tiny = [std('#2b2d31'), std('#b38b4d', { roughness: 0.4 }), std('#3a3c40')];
+  const r = rng(b.style.seed + 101);
+  const tiny = [std('#1d1e21', { roughness: 0.5 }), std('#b8925a', { roughness: 0.45 }), std('#2c2e33', { roughness: 0.5 })];
+  const capEnd = metal('#d2d5d9', 0.3);
   const busy = (x: number, z: number) => b.parts.some((p) => {
-    const [w, d] = p.kind === 'module' ? [32, 19] : [p.size[0] + 3, p.size[1] + 3];
-    const cx = p.kind === 'module' ? p.at[0] - 3.45 : p.at[0];
+    const [w, d] = p.module ? [p.module.w + 6, p.module.d + 1] : [p.size[0] + 3, p.size[1] + 3];
+    const cx = p.module ? p.at[0] + p.module.dx : p.at[0];
     return Math.abs(x - cx) < w / 2 && Math.abs(z - p.at[1]) < d / 2;
-  }) || b.holes.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 3.4) || Math.abs(Math.abs(z) - (b.key === 'uno' ? 24.13 : 12.7)) < 3.6;
-  for (let i = 0; i < (b.key === 'uno' ? 34 : 18); i++) {
+  }) || b.holes.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 3.4) || Math.abs(Math.abs(z) - b.style.rowZ) < 3.6;
+  for (let i = 0; i < b.style.decor; i++) {
     const x = -W / 2 + 3 + r() * (W - 6), z = -D / 2 + 3 + r() * (D - 6);
     if (busy(x, z)) continue;
-    const m = box(1.6, 0.5, 0.8, tiny[i % 3]);
-    m.position.set(x, 0.25, z); if (r() > 0.5) m.rotation.y = Math.PI / 2; m.userData.part = '__pcb';
+    // 0603 칩 부품: 몸통 + 은색 양 끝
+    const m = new THREE.Group();
+    const bodyM = box(1.0, 0.45, 0.8, tiny[i % 3]); bodyM.position.y = 0.225; m.add(bodyM);
+    for (const sx of [-1, 1]) { const e = box(0.32, 0.48, 0.82, capEnd); e.position.set(sx * 0.62, 0.24, 0); m.add(e); }
+    m.position.set(x, 0, z); if (r() > 0.5) m.rotation.y = Math.PI / 2;
+    m.traverse((o) => { o.userData.part = '__pcb'; });
     root.add(m);
   }
 
@@ -372,20 +399,20 @@ export function buildBoard(b: Board): BuiltBoard {
   const pins: THREE.Mesh[] = [];
   for (const p of b.parts) {
     const g = buildPart(b, p, pins);
-    g.position.set(p.at[0], 0, p.at[1]);
+    g.position.set(p.at[0], p.y ?? 0, p.at[1]);
     g.userData.part = p.id;
     root.add(g);
     parts.set(p.id, g);
     home.set(p.id, g.position.clone());
-    const isModule = p.kind === 'module';
-    const fw = isModule ? 25.5 : p.size[0] + 1.2, fd = isModule ? 18 : p.size[1] + 1.2;
-    const fx = isModule ? p.at[0] - 3.45 : p.at[0];
+    const fw = p.module ? p.module.w : p.size[0] + 1.2, fd = p.module ? p.module.d : p.size[1] + 1.2;
+    const fx = p.module ? p.at[0] + p.module.dx : p.at[0];
     const fp = new THREE.Mesh(new THREE.PlaneGeometry(fw, fd), new THREE.MeshBasicMaterial({ color: '#ffb000', transparent: true, opacity: 0, depthWrite: false }));
     fp.rotation.x = -Math.PI / 2; fp.position.set(fx, 0.06, p.at[1]);
     fp.userData = { footprint: p.id }; fp.visible = false;
     root.add(fp); footprints.set(p.id, fp);
-    const topY = p.kind === 'header' && b.key === 'esp32' ? 1.2 : p.size[2];
-    anchors.set(p.id, new THREE.Vector3(p.kind === 'module' ? p.at[0] + 2 : p.at[0], topY + 1.2, p.at[1]));
+    const maleDown = p.kind === 'header' && b.headers.some((h) => (p.headers ?? []).includes(h.id) && !h.female && !h.up);
+    const topY = (p.y ?? 0) + (maleDown ? 1.2 : p.size[2]);
+    anchors.set(p.id, new THREE.Vector3(p.kind === 'module' ? p.at[0] + 2 : p.at[0], topY + 1.2 - (p.y ?? 0), p.at[1]));
   }
 
   const pinMats = pins.map((m) => m.material as THREE.MeshStandardMaterial);

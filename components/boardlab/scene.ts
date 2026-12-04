@@ -49,6 +49,31 @@ const GLOW: Record<Glow | 'sel' | 'hover', [string, number]> = {
 };
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
+const BG = '#d6dce3';
+/** 작업 매트 무늬 (한 장 = 50 mm, 1400 mm 판에 28번 되풀이) */
+function matTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#5f6b79'; g.fillRect(0, 0, 512, 512);
+  const step = 512 / 5;   // 10 mm
+  for (let i = 0; i <= 5; i++) {
+    const thick = i === 0 || i === 5;
+    g.strokeStyle = thick ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.16)';
+    g.lineWidth = thick ? 3 : 1.4;
+    g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 512); g.stroke();
+    g.beginPath(); g.moveTo(0, i * step); g.lineTo(512, i * step); g.stroke();
+  }
+  // 아주 옅은 얼룩 — 매트 질감
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.035})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(28, 28);
+  t.anisotropy = 8;
+  return t;
+}
+
 export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: LabCallbacks, opt: { reduced: boolean }): LabCtl {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -62,18 +87,22 @@ export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: L
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.75;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d4c9, 0.55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  scene.environmentIntensity = 0.85;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c1cc, 0.5));
+  const sun = new THREE.DirectionalLight(0xfff6ea, 1.55);
   sun.position.set(55, 120, 45);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 300 });
   sun.shadow.bias = -0.0004;
   scene.add(sun);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  // 작업 매트: 10 mm 눈금(굵은 선은 50 mm), 멀어질수록 배경색으로 흐려짐
+  const matTex = matTexture();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ map: matTex, roughness: 0.92, metalness: 0 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   scene.add(ground);
+  scene.background = new THREE.Color(BG);
+  scene.fog = new THREE.Fog(BG, 320, 900);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 3000);
   const controls = new OrbitControls(camera, canvas);
@@ -104,7 +133,7 @@ export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: L
   };
 
   function frameBoard(dir: THREE.Vector3, animate: boolean) {
-    const target = new THREE.Vector3(0, built && key === 'esp32' ? -1 : 2, 0);
+    const target = new THREE.Vector3(0, BOARDS[key].headers.some((h) => !h.female && !h.up) ? -1 : 2, 0);
     const pos = target.clone().addScaledVector(dir, fitDist);
     if (!animate) { camera.position.copy(pos); controls.target.copy(target); controls.update(); return; }
     const p0 = camera.position.clone(), t0 = controls.target.clone();
@@ -355,8 +384,53 @@ export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: L
       canvas.removeEventListener('pointerleave', onLeave);
       controls.dispose();
       built?.dispose();
-      envTex.dispose(); pmrem.dispose();
+      envTex.dispose(); pmrem.dispose(); matTex.dispose();
       renderer.dispose();
     },
   };
+}
+
+
+/**
+ * 작업대용 위에서 본 그림 — 같은 3D 모델을 정사영 카메라로 한 장 찍는다.
+ * 돌려주는 x0 · z0 · w · d(mm)로 작업대 SVG에 그대로 겹친다.
+ */
+export function renderTopView(key: BoardKey, ppm = 12): { url: string; x0: number; z0: number; w: number; d: number } {
+  const built = buildBoard(BOARDS[key]);
+  const bb = new THREE.Box3().setFromObject(built.root);
+  const pad = 1.5;
+  const x0 = bb.min.x - pad, x1 = bb.max.x + pad, z0 = bb.min.z - pad, z1 = bb.max.z + pad;
+  const w = x1 - x0, d = z1 - z0;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(Math.round(w * ppm), Math.round(d * ppm), false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  scene.environmentIntensity = 0.7;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c1cc, 0.4));
+  const sun = new THREE.DirectionalLight(0xfff6ea, 1.15);
+  sun.position.set(-35, 120, -55);   // 왼쪽 위에서 비춰 부품 그림자가 오른쪽 아래로
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 300 });
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  scene.add(built.root);
+  const cam = new THREE.OrthographicCamera(x0, x1, -z0, -z1, 1, 500);
+  cam.position.set(0, 200, 0);
+  cam.up.set(0, 0, -1);
+  cam.lookAt(0, 0, 0);
+  renderer.render(scene, cam);
+  const c = renderer.domElement;
+  let url = c.toDataURL('image/webp', 0.9);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
+  built.dispose(); env.dispose(); pmrem.dispose(); renderer.dispose();
+  return { url, x0, z0, w, d };
 }

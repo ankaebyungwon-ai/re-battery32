@@ -45,14 +45,20 @@ export interface Mission {
   modules: ModKey[];
   sim: SimKind;
   wires: Record<BoardKey, Req[]>;
-  code: Record<BoardKey, string>;
+  code: Record<BoardKey, string>;   // nodemcu 는 파일 끝에서 Uno 코드로 만든다
   baud: Record<BoardKey, number>;
 }
 
-const BAUD = { uno: 9600, esp32: 115200 };
+const BAUD = { uno: 9600, esp32: 115200, nodemcu: 115200 };
 
 /* 4번 미션은 3번의 온도 센서 배선을 그대로 쓴다 */
-const dhtWires = (b: BoardKey): Req[] => b === 'uno'
+const dhtWires = (b: BoardKey): Req[] => b === 'nodemcu'
+  ? [
+    { a: 'm:dht.VCC', b: 'b:3V3', why: 'NodeMCU 핀은 3.3 V라서 센서도 3V3으로 돌려야 DATA 신호가 3.3 V를 넘지 않습니다.' },
+    { a: 'm:dht.DATA', b: 'b:D2', why: '온도 값이 한 가닥 신호로 D2(GPIO4)에 들어옵니다.' },
+    { a: 'm:dht.GND', b: 'b:GND', why: '센서와 보드가 같은 0 V를 기준으로 삼아야 신호를 읽습니다.' },
+  ]
+  : b === 'uno'
   ? [
     { a: 'm:dht.VCC', b: 'b:5V', why: 'DHT11은 3.3~5 V에서 돕니다. Uno에서는 5V를 줍니다.' },
     { a: 'm:dht.DATA', b: 'b:D2', why: '온도 값이 한 가닥 신호로 D2에 들어옵니다.' },
@@ -85,9 +91,14 @@ export const MISSIONS: Mission[] = [
         { a: 'b:IO23', b: 'm:led.S', why: 'IO23은 부팅에 영향을 주지 않는 평범한 출력 핀입니다. 코드가 0 V와 3.3 V로 바꿉니다.' },
         { a: 'b:GND', b: 'm:led.GND', why: '전류가 돌아갈 길입니다. GND가 없으면 LED가 켜지지 않습니다.' },
       ],
+      nodemcu: [
+        { a: 'b:D5', b: 'm:led.S', why: 'D5(GPIO14)는 부팅에 영향을 주지 않는 평범한 출력 핀입니다. 코드가 0 V와 3.3 V로 바꿉니다.' },
+        { a: 'b:GND', b: 'm:led.GND', why: '전류가 돌아갈 길입니다. GND가 없으면 LED가 켜지지 않습니다.' },
+      ],
     },
     baud: BAUD,
     code: {
+      nodemcu: '',   // 아래 toNode 로 채움
       uno: `const int LED_PIN = 13;     // LED 모듈 S → D13
 
 void setup() {
@@ -144,9 +155,16 @@ void loop() {
         { a: 'm:vsens.S', b: 'b:IO34', why: 'IO34는 ADC1 입력 전용 핀이라 Wi-Fi를 켜도 아날로그 값을 읽습니다. 4.2 V를 나누면 약 0.84 V라 3.3 V 안쪽입니다.' },
         { a: 'm:vsens.−', b: 'b:GND', why: '모듈 GND와 보드 GND를 이어 0 V 기준을 같게 합니다. 모듈 안에서 입력 단자 GND와 이어져 있습니다.' },
       ],
+      nodemcu: [
+        { a: 'm:batt.+', b: 'm:vsens.VCC', why: '잴 전압(전지 +)을 모듈의 입력 단자에 넣습니다.' },
+        { a: 'm:batt.−', b: 'm:vsens.GND', why: '전지 −를 모듈 입력 단자의 GND에 넣습니다.' },
+        { a: 'm:vsens.S', b: 'b:A0', why: 'NodeMCU의 아날로그 입력은 A0 하나뿐입니다. 4.2 V를 나누면 약 0.84 V라 A0 범위(0~3.2 V) 안쪽입니다.' },
+        { a: 'm:vsens.−', b: 'b:GND', why: '모듈 GND와 보드 GND를 이어 0 V 기준을 같게 합니다. 모듈 안에서 입력 단자 GND와 이어져 있습니다.' },
+      ],
     },
     baud: BAUD,
     code: {
+      nodemcu: '',   // 아래 toNode 로 채움
       uno: `const int SENSOR_PIN = A0;      // 전압 센서 S → A0
 const float VREF = 5.0;           // Uno ADC 기준 전압
 const float DIVIDER = 5.0;        // (30 kΩ + 7.5 kΩ) / 7.5 kΩ
@@ -205,9 +223,13 @@ void loop() {
       esp32: [...dhtWires('esp32'),
         { a: 'm:buzzer.S', b: 'b:IO25', why: 'IO25를 HIGH로 하면 부저가 웁니다.' },
         { a: 'm:buzzer.GND', b: 'b:GND', why: '부저 전류가 돌아갈 길입니다.' }],
+      nodemcu: [...dhtWires('nodemcu'),
+        { a: 'm:buzzer.S', b: 'b:D6', why: 'D6(GPIO12)를 HIGH로 하면 부저가 웁니다.' },
+        { a: 'm:buzzer.GND', b: 'b:GND', why: '부저 전류가 돌아갈 길입니다.' }],
     },
     baud: BAUD,
     code: {
+      nodemcu: '',   // 아래 toNode 로 채움
       uno: `#include <DHT.h>               // DHT sensor library (Adafruit)
 
 const int DHT_PIN = 2;          // DHT11 DATA → D2
@@ -332,9 +354,16 @@ void loop() {
         { a: 'm:relay.GND', b: 'b:GND', why: '릴레이 전류가 돌아갈 길입니다.' },
         { a: 'm:button.1', b: 'b:IO27', why: 'IO27을 INPUT_PULLUP으로 읽습니다. 평소 HIGH, 누르면 LOW.' },
         { a: 'm:button.2', b: 'b:GND', why: '버튼을 누르면 IO27이 GND로 이어집니다.' }],
+      nodemcu: [...dhtWires('nodemcu'),
+        { a: 'm:relay.IN', b: 'b:D7', why: 'D7(GPIO13)이 릴레이를 붙였다 뗍니다. 3.3 V 신호로 움직이는 모듈인지 확인합니다. D3 · D4 · D8은 부팅 때 상태가 정해져 있어 피합니다.' },
+        { a: 'm:relay.VCC', b: 'b:Vin', why: '릴레이 코일은 5 V로 움직입니다. NodeMCU에서는 USB 5 V가 나오는 Vin에서 줍니다.' },
+        { a: 'm:relay.GND', b: 'b:GND', why: '릴레이 전류가 돌아갈 길입니다.' },
+        { a: 'm:button.1', b: 'b:D1', why: 'D1(GPIO5)을 INPUT_PULLUP으로 읽습니다. 평소 HIGH, 누르면 LOW.' },
+        { a: 'm:button.2', b: 'b:GND', why: '버튼을 누르면 D1이 GND로 이어집니다.' }],
     },
     baud: BAUD,
     code: {
+      nodemcu: '',   // 아래 toNode 로 채움
       uno: `#include <DHT.h>               // DHT sensor library (Adafruit)
 
 const int DHT_PIN = 2;          // DHT11 DATA → D2
@@ -438,3 +467,25 @@ void loop() {
     },
   },
 ];
+
+/* NodeMCU 코드는 Uno 코드에서 핀 · 통신 속도 · 기준 전압만 바꿔 만든다 (코드에서는 D5처럼 보드 이름을 쓴다) */
+function toNode(code: string, subs: [string, string][]): string {
+  let c = code;
+  for (const [a, b] of subs) {
+    if (!c.includes(a)) throw new Error(`NodeMCU 코드 바꾸기 실패: ${a}`);
+    c = c.split(a).join(b);
+  }
+  return c;
+}
+const BAUD_SUB: [string, string] = ['Serial.begin(9600);', 'Serial.begin(115200);'];
+const NODE_SUBS: Record<string, [string, string][]> = {
+  blink: [['const int LED_PIN = 13;     // LED 모듈 S → D13', 'const int LED_PIN = D5;     // LED 모듈 S → D5 (GPIO14)'], ['// 5 V → 켜짐', '// 3.3 V → 켜짐'], BAUD_SUB],
+  volt: [['const int SENSOR_PIN = A0;      // 전압 센서 S → A0', 'const int SENSOR_PIN = A0;      // 전압 센서 S → A0 (유일한 아날로그 입력)'],
+    ['const float VREF = 5.0;           // Uno ADC 기준 전압', 'const float VREF = 3.2;           // A0 전 범위 (보드의 220 kΩ · 100 kΩ 분배)'], BAUD_SUB],
+  temp: [['const int DHT_PIN = 2;          // DHT11 DATA → D2', 'const int DHT_PIN = D2;         // DHT11 DATA → D2 (GPIO4)'],
+    ['const int BUZZER_PIN = 8;       // 부저 S → D8', 'const int BUZZER_PIN = D6;      // 부저 S → D6 (GPIO12)'], BAUD_SUB],
+  cutoff: [['const int DHT_PIN = 2;          // DHT11 DATA → D2', 'const int DHT_PIN = D2;         // DHT11 DATA → D2 (GPIO4)'],
+    ['const int RELAY_PIN = 7;        // 릴레이 IN → D7', 'const int RELAY_PIN = D7;       // 릴레이 IN → D7 (GPIO13)'],
+    ['const int BUTTON_PIN = 4;       // 리셋 버튼 → D4 (다른 다리는 GND)', 'const int BUTTON_PIN = D1;      // 리셋 버튼 → D1 (GPIO5, 다른 다리는 GND)'], BAUD_SUB],
+};
+for (const m of MISSIONS) m.code.nodemcu = toNode(m.code.uno, NODE_SUBS[m.id]);

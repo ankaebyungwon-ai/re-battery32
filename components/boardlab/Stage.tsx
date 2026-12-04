@@ -4,7 +4,7 @@
  * three.js(scene.ts)는 화면에 들어올 때 동적으로 불러온다.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ATTACHED, BOARDS, PIN_KIND_COLOR, PIN_KIND_LABEL, type BoardKey, type PinKind } from './boards';
+import { ATTACHED, BOARDS, BOARD_KEYS, PIN_KIND_COLOR, PIN_KIND_LABEL, type BoardKey, type PinKind } from './boards';
 import type { Hit, LabCtl, View } from './scene';
 import s from './boardlab.module.css';
 
@@ -196,10 +196,16 @@ export default function Stage({ board, onBoard, cmd }: { board: BoardKey; onBoar
   return (
     <div className={s.stageBlock}>
       <div className={s.boardTabs} role="radiogroup" aria-label="보드 고르기">
-        {(['uno', 'esp32'] as BoardKey[]).map((k) => (
+        {BOARD_KEYS.map((k, i) => (
           <button key={k} type="button" role="radio" aria-checked={board === k} className={board === k ? s.on : ''} onClick={() => onBoard(k)}
-            onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); onBoard(k === 'uno' ? 'esp32' : 'uno'); (e.currentTarget.parentElement?.querySelector(`[aria-checked="false"]`) as HTMLElement)?.focus(); } }}
-            tabIndex={board === k ? 0 : -1}>
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              e.preventDefault();
+              const nk = BOARD_KEYS[(i + (e.key === 'ArrowRight' ? 1 : BOARD_KEYS.length - 1)) % BOARD_KEYS.length];
+              onBoard(nk);
+              (e.currentTarget.parentElement?.querySelector(`[data-k="${nk}"]`) as HTMLElement)?.focus();
+            }}
+            data-k={k} tabIndex={board === k ? 0 : -1}>
             <span className={s.tabName}>{BOARDS[k].name}</span>
             <span className={`mono ${s.tabMeta}`}>{BOARDS[k].maker} · {BOARDS[k].year} · {BOARDS[k].logic}</span>
           </button>

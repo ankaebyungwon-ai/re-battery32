@@ -18,9 +18,9 @@ const LABS = [
   },
   {
     no: 'LAB 03', kind: '모의실험', title: '보드 작업대', href: '/lab/boards',
-    img: '/lab/thumbs/boards.webp', alt: '코드로 그린 Arduino Uno R3와 ESP32 DevKitC V4 3D 모델',
-    body: 'BMS의 두뇌가 되는 Arduino Uno와 ESP32를 3D로 돌려 보고 부품 하나하나를 알아봅니다. 부품 찾기 퀴즈와 분해 · 조립을 하고, 작업대에서 전지 전압 · 온도를 재고 위험하면 끊는 배선을 직접 이어 보고, 센서 40종으로 자유 배선도 해 봅니다.',
-    meta: ['보드 2종', '부품 25개', '배선 미션 4개', '자유 배선'], go: '작업대 열기',
+    img: '/lab/thumbs/boards.webp', alt: '코드로 그린 Arduino Uno R3 3D 모델',
+    body: 'BMS의 두뇌가 되는 Arduino Uno · ESP32 · NodeMCU를 3D로 돌려 보고 부품 하나하나를 알아봅니다. 부품 찾기 퀴즈와 분해 · 조립을 하고, 작업대에서 전지 전압 · 온도를 재고 위험하면 끊는 배선을 직접 이어 보고, 센서 40종으로 자유 배선도 해 봅니다.',
+    meta: ['보드 3종', '부품 37개', '배선 미션 4개', '자유 배선'], go: '작업대 열기',
   },
 ];
 
