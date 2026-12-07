@@ -7,7 +7,7 @@ import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import s from './lab.module.css';
 
-export const metadata: Metadata = { title: '실험실', description: '읽은 것을 손으로 확인하는 곳. ESP32로 만든 배터리 관리 장치 모의실험과, 보드 두 개를 3D로 뜯어 보고 배선해 보는 작업대.' };
+export const metadata: Metadata = { title: '실험실', description: '읽은 것을 손으로 확인하는 곳. ESP32로 만든 배터리 관리 장치 모의실험과, 보드 세 개를 3D로 뜯어 보고 3D 작업대에서 배선해 보는 곳.' };
 
 const LABS = [
   {
@@ -19,7 +19,7 @@ const LABS = [
   {
     no: 'LAB 03', kind: '모의실험', title: '보드 작업대', href: '/lab/boards',
     img: '/lab/thumbs/boards.webp', alt: '코드로 그린 Arduino Uno R3 3D 모델',
-    body: 'BMS의 두뇌가 되는 Arduino Uno · ESP32 · NodeMCU를 3D로 돌려 보고 부품 하나하나를 알아봅니다. 부품 찾기 퀴즈와 분해 · 조립을 하고, 작업대에서 전지 전압 · 온도를 재고 위험하면 끊는 배선을 직접 이어 보고, 센서 40종으로 자유 배선도 해 봅니다.',
+    body: 'BMS의 두뇌가 되는 Arduino Uno · ESP32 · NodeMCU를 3D로 돌려 보고 부품 하나하나를 알아봅니다. 부품 찾기 퀴즈와 분해 · 조립을 하고, 3D 작업대에서 빛나는 핀을 따라 점퍼선을 이어 전지 전압 · 온도를 재고 위험하면 끊는 회로를 만들고, 센서 40종으로 자유 배선도 해 봅니다.',
     meta: ['보드 3종', '부품 37개', '배선 미션 4개', '자유 배선'], go: '작업대 열기',
   },
 ];

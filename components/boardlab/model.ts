@@ -21,13 +21,13 @@ export interface BuiltBoard {
 }
 
 /* ── 재료 ── */
-const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+export const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...o });
-const metal = (color = '#c8ccd1', rough = 0.32) => std(color, { metalness: 0.9, roughness: rough });
-const gold = () => std('#d7b45a', { metalness: 0.85, roughness: 0.3 });
-const plastic = (color = '#16181b') => std(color, { roughness: 0.62 });
+export const metal = (color = '#c8ccd1', rough = 0.32) => std(color, { metalness: 0.9, roughness: rough });
+export const gold = () => std('#d7b45a', { metalness: 0.85, roughness: 0.3 });
+export const plastic = (color = '#16181b') => std(color, { roughness: 0.62 });
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, aniso = 4) {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, aniso = 4) {
   const c = document.createElement('canvas');
   c.width = Math.round(w); c.height = Math.round(h);
   const g = c.getContext('2d')!;
@@ -44,19 +44,19 @@ function rng(seed: number) {
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function box(w: number, h: number, d: number, mat: THREE.Material, r = 0) {
+export function box(w: number, h: number, d: number, mat: THREE.Material, r = 0) {
   const geo = r > 0 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-function cyl(r: number, h: number, mat: THREE.Material, seg = 28) {
+export function cyl(r: number, h: number, mat: THREE.Material, seg = 28) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
 /** 윗면 글자판 */
-function topText(w: number, d: number, lines: { t: string; size: number; color: string }[], y: number) {
+export function topText(w: number, d: number, lines: { t: string; size: number; color: string }[], y: number) {
   const K = 40;
   const tex = canvasTex(w * K, d * K, (g) => {
     g.clearRect(0, 0, w * K, d * K);

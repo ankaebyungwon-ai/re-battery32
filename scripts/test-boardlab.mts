@@ -6,6 +6,7 @@ import { BOARDS, BOARD_KEYS, PIN_KIND_COLOR, allPins, type PinKind } from '../co
 import { MISSIONS, MODULES } from '../components/boardlab/missions.ts';
 import { checkWiring, voltRead, judge, cutStep, cutReset, cellState, type Wire } from '../components/boardlab/wiring.ts';
 import * as F from '../components/boardlab/freeEngine.ts';
+import { MISSION_SPECS, sensorSpec, type ModSpec } from '../components/boardlab/modSpecs.ts';
 
 let fail = 0, n = 0;
 const eq = (name: string, got: unknown, want: unknown) => {
@@ -166,6 +167,30 @@ for (const k of BOARD_KEYS) {
 }
 n++;
 if (worst.d < 12) { fail++; console.error(`✗ 핀 색 구분 부족: ΔE ${worst.d.toFixed(1)} — ${worst.pair}`); }
+
+
+/* 7. 3D 작업대 모듈 — 미션 모듈은 핀 이름이 배선 데이터와 같고, 40종은 모두 제 모양을 가진다 */
+const inside = (sp: ModSpec) => sp.elems.every((e) => Math.abs(e.at[0]) <= sp.w / 2 && Math.abs(e.at[1]) <= sp.d / 2)
+  && sp.pins.every((p) => !p.at || (Math.abs(p.at[0]) <= sp.w / 2 && Math.abs(p.at[1]) <= sp.d / 2));
+const headerFits = (sp: ModSpec) => sp.pins.filter((p) => !p.at).length * 2.54 <= sp.d;
+for (const k of Object.keys(MODULES) as (keyof typeof MODULES)[]) {
+  const sp = MISSION_SPECS[k];
+  eq(`3D 모듈 ${k} 있음`, !!sp, true);
+  if (!sp) continue;
+  eq(`3D 모듈 ${k} 핀 이름`, sp.pins.map((p) => p.name).sort(), MODULES[k].pins.map((p) => p.name).sort());
+  eq(`3D 모듈 ${k} 부품이 기판 안`, inside(sp), true);
+  eq(`3D 모듈 ${k} 핀 줄이 기판에 들어감`, headerFits(sp), true);
+}
+const fallback = JSON.stringify(sensorSpec('__없음__', '', 'black', [{ name: '0', label: 'S' }]).elems);
+for (const sn of F.SENSORS) {
+  const pins = sn.pins.map((p, i) => ({ name: String(i), label: p.mod }));
+  const sp = sensorSpec(sn.key, sn.name, sn.pcb, pins);
+  eq(`3D 센서 ${sn.n} ${sn.key} 전용 모양`, JSON.stringify(sp.elems) !== fallback, true);
+  eq(`3D 센서 ${sn.n} 핀 수`, sp.pins.length, sn.pins.length);
+  eq(`3D 센서 ${sn.n} 부품이 기판 안`, inside(sp), true);
+  eq(`3D 센서 ${sn.n} 핀 줄이 기판에 들어감`, headerFits(sp), true);
+  eq(`3D 센서 ${sn.n} 부품이 핀 줄과 안 겹침`, sp.elems.every((e) => e.t === 'powerLed' || e.t === 'resistor' || e.at[0] > -sp.w / 2 + 6), true);
+}
 
 console.log(fail ? `보드 작업대 시험 ${fail}/${n} 실패` : `보드 작업대 시험 ${n}개 통과 · 핀 색 최소 ΔE ${worst.d.toFixed(1)} (${worst.pair})`);
 process.exit(fail ? 1 : 0);

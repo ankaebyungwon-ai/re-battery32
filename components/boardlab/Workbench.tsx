@@ -14,6 +14,8 @@ import {
   T_CAUTION, T_WARN, T_DANGER, type Check, type CutState, type Wire,
 } from './wiring';
 import type * as FE from './freeEngine';
+import Bench3D from './Bench3D';
+import type { Bench3DState, ModDesc } from './bench3d';
 import s from './boardlab.module.css';
 
 const S = 6;                 // mm → px
@@ -30,6 +32,9 @@ const FREE = MISSIONS.length;   // 미션 목록 끝의 '자유 배선'
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const NEED_SHORT: Record<FE.Need, string> = { analog: '아날로그', pwm: 'PWM 출력', out: '출력', int: '인터럽트', in: '입력' };
 const LV = ['정상', '주의', '경고', '위험'];
+
+/* 보기 선택은 보드를 바꿔도 남긴다 (작업대는 보드마다 새로 만들어진다) */
+let viewPref: boolean | null = null;
 
 const toEnd = (board: BoardKey, p: Phys) => (p.startsWith('p:') ? boardEnd(board, p.slice(2)) : p);
 
@@ -70,6 +75,12 @@ export default function Workbench({ board }: { board: BoardKey }) {
   const scrollBox = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const [zoom, setZoom] = useState<Phys | null>(null);
+  /* 보기: 3D 작업대 / 도면. 고르지 않았으면 넓은 화면은 3D, 좁은 화면은 도면 */
+  const [view3d, setView3dRaw] = useState<boolean | null>(viewPref);
+  const setView3d = (v: boolean) => { viewPref = v; setView3dRaw(v); };
+  const [no3d, setNo3d] = useState(false);
+  const [measured, setMeasured] = useState(false);
+  const show3d = !no3d && (view3d ?? (measured && !narrow));
   /* 보드 그림: 3D 모델을 위에서 찍은 실물 그림 (WebGL이 안 되면 단순한 도면으로) */
   const [topImg, setTopImg] = useState<{ url: string; x0: number; z0: number; w: number; d: number } | null>(null);
   useEffect(() => {
@@ -85,7 +96,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
   }, [board]);   // 좁은 화면: 누른 핀 둘레를 크게 보여 주고 고르게 한다
   useEffect(() => {
     const el = scrollBox.current; if (!el) return;
-    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 620));
+    const ro = new ResizeObserver(([e]) => { setNarrow(e.contentRect.width < 620); setMeasured(true); });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -291,6 +302,51 @@ export default function Workbench({ board }: { board: BoardKey }) {
   const lv = judge(temp);
   const relayClosed = running && !cut.tripped;
 
+  /* ── 3D 작업대에 넘길 상태 ── */
+  const physOf = (e: string): Phys[] => (e.startsWith('b:') ? pins.filter((p) => p.pin.name === e.slice(2) && !p.header.startsWith('icsp')).map((p) => `p:${p.id}`) : [e]);
+  const glow: Phys[] = (() => {
+    if (running || !show3d) return [];
+    if (!free) {
+      const i = req.findIndex((_, j) => !live.done[j]);
+      return i < 0 ? [] : [...physOf(req[i].a), ...physOf(req[i].b)];
+    }
+    if (!eng || !fc) return [];
+    const row = fc.rows.find((r) => r.state === 'missing');
+    if (!row) return [];
+    const end = `m:${row.id}.${row.idx}`;
+    const used = new Set(wires.flatMap((w) => [w.a, w.b]));
+    const rec = eng.autoAssign(board, placed).wires.find((w) => w.a === end);
+    return [end, ...(rec ? physOf(rec.b).filter((p) => row.role !== 'signal' || !used.has(p)) : [])];
+  })();
+  const LV_COL = ['#1d9a6c', '#e0a100', '#d9611a', '#e0322b'];
+  const mods3d: ModDesc[] = free
+    ? (eng ? placed.map((pl) => {
+      const sn = eng.sensorByN(pl.n);
+      return { k: pl.id, key: sn.key, name: `${pad2(pl.n)} ${sn.name}`, pcb: sn.pcb, sensor: true, pins: eng.sensorPins(pl.n, board).map((q) => ({ name: String(q.idx), label: q.mod })) };
+    }) : [])
+    : M.modules.map((k) => ({ k, key: k, name: MODULES[k].name, pins: MODULES[k].pins.map((p) => ({ name: p.name, label: p.name })) }));
+  const vals3d: Bench3DState['values'] = {};
+  const status3d: Bench3DState['status'] = {};
+  if (free) {
+    if (running) for (const r of runs.current) { status3d[r.id] = LV_COL[r.lv]; vals3d[r.id] = { text: `${LV[r.lv]}${r.msg ? ` · ${r.msg.length > 14 ? `${r.msg.slice(0, 13)}…` : r.msg}` : ''}`, tone: r.lv }; }
+  } else {
+    if (M.modules.includes('batt')) vals3d.batt = { text: `${cell.toFixed(2)} V`, tone: [0, 1, 3][cs.tone] };
+    if (running && M.modules.includes('vsens')) vals3d.vsens = { text: `S ${vr.pinV.toFixed(3)} V` };
+    if (running && M.modules.includes('dht')) vals3d.dht = { text: `${Math.round(temp)} °C`, tone: lv };
+    if (running && M.modules.includes('relay')) vals3d.relay = { text: relayClosed ? '부하 연결' : '차단', tone: relayClosed ? 0 : 3 };
+  }
+  const state3d: Bench3DState = {
+    mods: mods3d,
+    wires: wires.map((w, i) => ({ a: w.a, b: w.b, color: wireColor(w, i), title: `${labelOf(toEnd(board, w.a))} → ${labelOf(toEnd(board, w.b))}` })),
+    pending, glow, flash: flashEnds,
+    lit: { led: ledOn, relay: relayClosed }, status: status3d, values: vals3d, beep, pressed,
+  };
+  const hint3d = running ? '실행 중 — 선을 고치려면 멈춤을 누르세요'
+    : pending ? `${labelOf(toEnd(board, pending))}을(를) 골랐어요. 이을 핀을 누르세요`
+    : free && !placed.length ? '위에서 센서를 골라 꽂으면 작업대에 놓여요'
+    : glow.length ? '빛나는 핀을 누른 다음, 이을 핀을 누르세요'
+    : '핀을 누르고 이을 핀을 누르면 선이 생겨요';
+
   /* ── 그리기 ── */
   const partRects = B.parts.filter((p) => p.kind !== 'header' && p.kind !== 'led');
   const fillOf = (k: string) => (['usbB', 'xtal', 'tact', 'microUsb', 'smdBtn', 'module'].includes(k) ? '#c9cdd2' : k === 'cap' ? '#d3d6da' : k === 'antenna' ? '#1b2633' : '#26282c');
@@ -389,7 +445,16 @@ export default function Workbench({ board }: { board: BoardKey }) {
           </div>
         )}
 
-        <div className={s.benchScroll} ref={scrollBox}>
+        <div className={s.viewSeg} role="group" aria-label="작업대 보기">
+          <button type="button" aria-pressed={show3d} disabled={no3d} onClick={() => setView3d(true)}>3D 작업대</button>
+          <button type="button" aria-pressed={!show3d} onClick={() => setView3d(false)}>도면</button>
+        </div>
+        <div className={s.benchScroll} ref={scrollBox} onKeyDown={(e) => { if (e.key === 'Escape') setPending(null); }}>
+          {!measured && view3d === null ? <div className={s.b3Wrap} aria-hidden="true" /> : show3d ? (
+            <Bench3D board={board} state={state3d} hint={hint3d}
+              label={`${B.name}와 모듈이 놓인 3D 작업대. 끌어서 돌려 볼 수 있어요. 키보드로 핀을 고르려면 도면 보기를 쓰세요.`}
+              onTap={(e) => tapEnd(e)} onWire={removeWire} onPress={(k) => { if (k === 'button') pressReset(); }} onFail={() => setNo3d(true)} />
+          ) : (
           <svg className={`${s.benchSvg} ${narrow ? s.benchNarrow : ''}`} viewBox={`0 0 ${Math.max(MX + MW + 20, BX + W + 30)} ${H}`} role="group" aria-label={`${B.name} 작업대`}
             onKeyDown={(e) => { if (e.key === 'Escape') setPending(null); }}>
             <defs>
@@ -529,8 +594,9 @@ export default function Workbench({ board }: { board: BoardKey }) {
             })}
 
           </svg>
+          )}
         </div>
-        {zoom && (() => {
+        {!show3d && zoom && (() => {
           const pin = pins.find((q) => `p:${q.id}` === zoom);
           if (!pin) return null;
           const same = pins.filter((q) => q.header === pin.header);
@@ -551,7 +617,7 @@ export default function Workbench({ board }: { board: BoardKey }) {
             </div>
           );
         })()}
-        <p className={s.benchHint}>{pending ? `${labelOf(toEnd(board, pending))}을(를) 골랐어요. 이을 핀을 누르세요 (Esc로 취소).` : '핀을 하나 누르고, 이을 핀을 누르면 선이 생겨요. 선을 누르면 빠져요. 실제 보드는 핀 하나에 선 하나라서, 같은 핀을 여러 번 쓰려면 브레드보드 레일로 나눠요.'}</p>
+        <p className={s.benchHint}>{show3d ? '화면을 끌면 돌아가고, 오른쪽 아래 단추로 확대해요. 핀에 마우스를 올리면 이름이 나오고, 선을 누르면 빠져요. 키보드로 고르려면 도면 보기를 쓰세요.' : pending ? `${labelOf(toEnd(board, pending))}을(를) 골랐어요. 이을 핀을 누르세요 (Esc로 취소).` : '핀을 하나 누르고, 이을 핀을 누르면 선이 생겨요. 선을 누르면 빠져요. 실제 보드는 핀 하나에 선 하나라서, 같은 핀을 여러 번 쓰려면 브레드보드 레일로 나눠요.'}</p>
 
         {/* 실행 중 조작 — 자유 배선 */}
         {free && running && eng && (

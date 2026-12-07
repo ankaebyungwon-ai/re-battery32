@@ -81,7 +81,7 @@ export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: L
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -293,7 +293,7 @@ export function createLab(canvas: HTMLCanvasElement, overlay: HTMLElement, cb: L
 
   /* ── 그리기 ── */
   let visible = true;
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0 });
+  const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }, { threshold: 0 });
   io.observe(canvas);
   let raf = 0;
   function loop(now: number) {
@@ -408,7 +408,7 @@ export function renderTopView(key: BoardKey, ppm = 12): { url: string; x0: numbe
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;

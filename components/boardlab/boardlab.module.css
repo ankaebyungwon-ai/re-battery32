@@ -332,3 +332,33 @@ button.btnSolder { background: #fff6e0; border-color: #e0a100; }
 .zoomPick button[aria-pressed='true'] { border: 2px solid var(--hv); background: #fff1e8; }
 .zoomPick button:focus-visible { outline: 3px solid var(--hv); }
 .zoomPick .zoomX { align-content: center; color: var(--mute); font-weight: 600; }
+
+/* ── 3D 작업대 ── */
+.viewSeg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; margin-top: 12px; }
+.viewSeg button { all: unset; cursor: pointer; padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--ink); background: #fff; }
+.viewSeg button + button { border-left: 1.5px solid var(--ink); }
+.viewSeg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.viewSeg button:focus-visible { outline: 3px solid var(--hv); outline-offset: -3px; }
+.b3Wrap { position: relative; height: 560px; border-radius: 10px; overflow: hidden; background: #d6dce3; }
+.b3Canvas { display: block; width: 100%; height: 100%; }
+.b3Overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.b3Overlay > div { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+.b3Tag { background: #ff8a1f; color: #fff; font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; padding: 2px 7px; border-radius: 5px; margin-top: -6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .28); }
+.b3Tag::after { content: ''; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-bottom: 0; border-top-color: #ff8a1f; }
+.b3TagOn { background: #c2410c; box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, .3); }
+.b3TagOn::after { border-top-color: #c2410c; }
+.b3TagHover { background: rgba(17, 18, 20, .86); color: #fff; font-family: var(--font-mono); font-weight: 600; font-size: 12px; padding: 2px 7px; border-radius: 5px; margin-top: -6px; }
+.b3ModTag { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 12px; font-weight: 600; padding: 2px 3px 2px 9px; border-radius: 999px; margin-top: 24px; min-height: 22px; box-sizing: border-box; }
+.b3ModTag:not(:has(b)) { padding-right: 9px; }
+.b3Val { background: #fff; color: var(--ink); border: 1.5px solid #1d9a6c; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; }
+.b3Val[data-tone='1'] { border-color: #e0a100; }
+.b3Val[data-tone='2'] { border-color: #d9611a; }
+.b3Val[data-tone='3'] { border-color: #e0322b; background: #fff1f0; }
+.b3Loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--ink-2); font-size: 14px; }
+.b3ZoomHint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(17, 18, 20, .86); color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 14px; pointer-events: none; text-align: center; }
+.b3Tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.b3Tools button { all: unset; cursor: pointer; min-width: 32px; height: 32px; padding: 0 10px; border-radius: 6px; background: rgba(255, 255, 255, .94); border: 1px solid #cfd4da; font-size: 13.5px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.b3Tools button:hover { border-color: var(--ink); }
+.b3Tools button:focus-visible { outline: 3px solid var(--hv); }
+.b3Hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(17, 18, 20, .82); color: #fff; font-size: 13.5px; padding: 7px 14px; border-radius: 999px; pointer-events: none; max-width: calc(100% - 24px); text-align: center; }
+@media (max-width: 720px) { .b3Wrap { height: 440px; } .b3Hint { font-size: 12.5px; } }
