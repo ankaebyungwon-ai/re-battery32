@@ -196,7 +196,19 @@ export const TERMS: Term[] = [
     id: 'battery-act', term: '사용후배터리법', aka: '한국', group: 'policy',
     short: '전기차 등에서 나온 사용후 배터리의 성능평가 · 재사용 · 재활용 · 이력관리를 정한 한국 법.',
     site: '2027년 5월 27일 시행. 차에서 떼기 전 성능평가로 재제조 · 재사용 · 재활용 등급을 판정하고 그 등급의 용도로 쓰게 합니다(높은 등급을 낮은 등급 용도로 쓰는 것은 허용). 재생원료 인증 제도도 둡니다.',
-    tier: 'policy', policy: ['P1'], topics: ['reuse', 'certification'], match: ['사용후배터리법'],
+    tier: 'policy', policy: ['P1'], topics: ['reuse', 'certification', 'battery-policy'], match: ['사용후배터리법'],
+  },
+  {
+    id: 'epr', term: '생산자책임재활용', aka: 'EPR · Extended Producer Responsibility', group: 'policy',
+    short: '제품을 만든(수입한) 회사가 그 제품이 버려진 뒤의 수거 · 재활용까지 책임지게 하는 제도. 확대생산자책임이라고도 합니다.',
+    site: 'EU는 2025년 8월 18일부터 전기차 배터리 생산자가 폐배터리를 무상으로 회수하고, 나라 전역을 덮는 회수 체계를 갖추게 했습니다(16 사용후 배터리 제도).',
+    tier: 'policy', policy: ['P4'], topics: ['battery-policy'], match: ['생산자책임재활용', '생산자 책임'],
+  },
+  {
+    id: 'reverse-logistics', term: '역물류', aka: 'Reverse logistics', group: 'policy',
+    short: '쓰고 난 제품을 소비자 쪽에서 거둬 수리 · 재사용 · 재활용 시설로 되돌려 보내는 물류. 보통의 물류와 방향이 반대입니다.',
+    site: '전기차 배터리 문헌 17편의 추정을 모으면, 운송비는 재활용 총비용의 평균 41%였습니다(15 수거 · 운송 · 보관).',
+    tier: 'academic', refs: [133], topics: ['collection-logistics'], home: 'collection-logistics', match: ['역물류'],
   },
   {
     id: 'urban-mine', term: '도시 광산', aka: 'Urban mining', group: 'policy',
@@ -207,7 +219,7 @@ export const TERMS: Term[] = [
   {
     id: 'dfd', term: '분해를 고려한 설계', aka: 'Design for disassembly', group: 'policy',
     short: '처음 만들 때부터 진단 · 해체 · 재활용이 쉽도록 배터리를 설계하는 것.',
-    site: '앞의 열세 주제가 부딪힌 문제 — 진단이 어렵다, 해체가 비싸다, 성분을 모른다 — 는 상당 부분 배터리를 만들 때 정해집니다(14).',
+    site: '다른 주제들이 부딪힌 문제 — 진단이 어렵다, 해체가 비싸다, 성분을 모른다 — 는 상당 부분 배터리를 만들 때 정해집니다(14).',
     tier: 'author', topics: ['design-for-disassembly'], match: [],
   },
 ];

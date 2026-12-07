@@ -1,7 +1,7 @@
 /*
  * topicArt.ts — 주제 머리의 장치 그림 (홈 순환 애니메이션의 장치를 그대로 다시 씀)
  *
- * 14개 주제가 모두 다른 그림을 갖는다: 홈 순환 애니메이션의 장치 6개 + 주제 전용 장치 8개(rig/topicDevices.ts).
+ * 16개 주제가 모두 다른 그림을 갖는다: 홈 순환 애니메이션의 장치 6개 + 주제 전용 장치 10개(rig/topicDevices.ts).
  * 꼬리표 없이 · 움직임 없이(완성된 모습) 독립 SVG 로 그린다.
  * 독립 SVG 는 엄격한 XML 이라 한 요소에 같은 속성이 두 번 있으면 그림 전체가 깨진다 → rbtest/xmlcheck.py 로 검사.
  * /topic-art/<slug> 에서 image/svg+xml 로 내보내고(빌드 때 정적 생성), 주제 페이지는 <img> 로 불러 HTML 을 가볍게 둔다.
@@ -10,7 +10,7 @@
 import { drawPack } from './pack';
 import { kit, place, RIG_DEFS } from './rig/kit';
 import { shreddingLine, diagnosisStation, essSite, dismantleStation, refinery, assemblyLine, type Device } from './rig/devices';
-import { safetyBay, robotCell, upcycleLab, certLab, lcaSite, scaleUp, supplyYard, passportHub } from './rig/topicDevices';
+import { safetyBay, robotCell, upcycleLab, certLab, lcaSite, scaleUp, supplyYard, passportHub, collectionDock, policyGate } from './rig/topicDevices';
 
 type Build = (k: ReturnType<typeof kit>) => Device;
 /* 주제 → 그림 (주제가 다루는 일이 일어나는 곳) */
@@ -29,6 +29,8 @@ const ART: Record<string, { name: string; build: Build }> = {
   'techno-economic': { name: '실험실에서 공장까지', build: scaleUp },
   'supply-chain': { name: '컨테이너 야적장 · 폐팩 더미', build: supplyYard },
   'design-for-disassembly': { name: '양극재 · 셀 · 팩 조립 라인', build: assemblyLine },
+  'collection-logistics': { name: '상하차장의 화물차 · 운송함 · 칸막이 보관함', build: collectionDock },
+  'battery-policy': { name: '관청 · 법령 게시판 · 검사 관문과 차단기', build: policyGate },
 };
 
 export const topicArtName = (slug: string) => (ART[slug] ?? ART.remanufacturing).name;

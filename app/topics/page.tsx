@@ -1,5 +1,5 @@
 /*
- * 14개 주제 한눈에 — 묶음 4개에 각각 id(paths · support · evaluation · design)
+ * 16개 주제 한눈에 — 묶음 4개에 각각 id(paths · support · evaluation · design)
  * 메뉴의 '평가 · 설계'는 #evaluation 으로 오고, 설계 묶음이 바로 아래 이어진다.
  * 한 줄 = 도면 부품표처럼: 번호 | 제목 · 영문 · 한 줄 요약 | 핵심 숫자(주제 페이지 요약의 첫 숫자 + 근거 표식) | 조사 깊이 · 문헌 수 | →
  * 묶음 색(--c)은 큰 묶음 글자 · 줄 왼쪽 띠 · 번호 · 깊이 막대에 쓴다.
@@ -13,7 +13,7 @@ import { DEPTHS, GROUPS, TOPICS, topicsIn } from '@/data/topics';
 import { CONTENT } from '@/content/topics';
 import s from './topics.module.css';
 
-export const metadata: Metadata = { title: '14개 주제 한눈에', description: '처리 경로 · 지원 기술 · 평가 · 설계, 네 가지 질문으로 나눈 폐배터리 활용방안 14개 주제.' };
+export const metadata: Metadata = { title: '16개 주제 한눈에', description: '처리 경로 · 지원 기술 · 평가 · 설계, 네 가지 질문으로 나눈 폐배터리 활용방안 16개 주제.' };
 
 const DEPTH_NOTE: Record<(typeof DEPTHS)[number], string> = {
   '심층 분석': '보고서의 중심 주제',
@@ -27,7 +27,7 @@ export default function Topics() {
     <>
       <div className="pagehead"><div className="wrap">
         <Breadcrumb items={[{ label: '주제 한눈에' }]} />
-        <h1>네 개의 질문, 열네 개의 주제</h1>
+        <h1>네 개의 질문, 열여섯 개의 주제</h1>
         <p className="lead">폐배터리 활용방안은 리사이클링 공정만으로 이루어지지 않습니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 판단하는지, 처음부터 어떻게 만들지로 나눴습니다.</p>
       </div></div>
 
@@ -71,7 +71,7 @@ export default function Topics() {
       <section className="section" aria-labelledby="h-depth">
         <div className="wrap">
           <h2 id="h-depth">조사의 깊이</h2>
-          <p className="lead">원래 조사 보고서에서 주제마다 다룬 깊이입니다. 이 사이트에서는 14개 주제 모두 같은 틀로 문헌을 보강했고, 괄호 안은 각 쪽에서 인용한 학술 문헌 수입니다.</p>
+          <p className="lead">원래 조사 보고서에서 주제마다 다룬 깊이입니다. 이 사이트에서는 16개 주제 모두 같은 틀로 문헌을 보강했고(15 · 16은 2026년 12월에 더한 주제), 괄호 안은 각 쪽에서 인용한 학술 문헌 수입니다.</p>
           <div className={`kicker ${s.tablewrap}`} role="region" aria-labelledby="h-depth" tabIndex={0}>
             <table className={s.depth}>
               <thead><tr><th scope="col">조사 깊이</th><th scope="col">주제</th></tr></thead>

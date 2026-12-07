@@ -1,5 +1,5 @@
 /*
- * 사이트 소개 — 왜 14개의 주제인가
+ * 사이트 소개 — 왜 16개의 주제인가
  * 숫자는 모두 데이터에서 센다(문헌 수 · 주제 수 · 개편 현황 · 바로잡은 기록 수).
  */
 import type { Metadata } from 'next';
@@ -15,7 +15,7 @@ import s from './about.module.css';
 
 export const metadata: Metadata = {
   title: '사이트 소개',
-  description: '왜 14개의 주제인지, 이 사이트를 읽는 법, 근거를 다루는 원칙과 바로잡은 기록, 만든 방법과 고지.',
+  description: '왜 16개의 주제인지, 이 사이트를 읽는 법, 근거를 다루는 원칙과 바로잡은 기록, 만든 방법과 고지.',
 };
 
 const SWATCH = [
@@ -34,8 +34,8 @@ export default function About() {
     <>
       <div className="pagehead"><div className="wrap">
         <Breadcrumb items={[{ label: '사이트 소개' }]} />
-        <h1>왜 14개의 주제인가</h1>
-        <p className="lead">폐배터리 활용방안은 리사이클링 공정 하나로 끝나지 않습니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 판단하는지, 처음부터 어떻게 만들지 — 네 가지 질문으로 나눠 열네 개의 주제를 골랐습니다.</p>
+        <h1>왜 16개의 주제인가</h1>
+        <p className="lead">폐배터리 활용방안은 리사이클링 공정 하나로 끝나지 않습니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 판단하는지, 처음부터 어떻게 만들지 — 네 가지 질문으로 나눠 열네 개의 주제를 골랐고, 2026년 12월에 배터리를 모아 옮기는 일(15)과 그 규칙(16)을 더했습니다.</p>
         <nav className={s.toc} aria-label="이 페이지 차례">
           <ol>
             <li><a href="#summary">숫자로 본 이 사이트</a></li>

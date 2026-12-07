@@ -2,7 +2,7 @@
 
 - 실행일: 2026-11-30
 - 기존 사이트 문헌: **105편** (해외 40 · 국내 25 · 재사용·재제조 25 · 이론적 대안 15)
-- 새로 추가: **21편**, 링크가 열리지 않아 따로 뺀 문헌: **2편** → 본 목록 **124편** (해외 47 · 국내 27 · 재사용·재제조 32 · 이론적 대안·실현 가능성 18)
+- 새로 추가: **21편**, 링크가 열리지 않아 따로 뺀 문헌: **2편** → 본 목록 **136편** (해외 56 · 국내 30 · 재사용·재제조 32 · 이론적 대안·실현 가능성 18)
 
 ## 확인 방법과 결과
 
@@ -98,7 +98,7 @@
 | 49 | 국내 | 2026 | 전기차 사용후 배터리 활용을 위한 수명과 열화현상의 연관성 연구 | 02, 05 | [10.5855/energy.2026.35.1.122](https://doi.org/10.5855/energy.2026.35.1.122) |
 | 65 | 국내 | 2023 | ESS 적용을 위한 재사용 배터리의 실시간 용량 및 OCV 곡선 추정 알고리즘 | 05 | [10.6113/tkpe.2023.28.4.306](https://doi.org/10.6113/tkpe.2023.28.4.306) |
 | 68 | 국내 | 2023 | 사용후 배터리 산업 활성화와 안전 확보를 위한 제언 | 06 | [10.5370/kieep.2023.72.4.231](https://doi.org/10.5370/kieep.2023.72.4.231) |
-| 74 | 국내 | 2021 | Policy Suggestion for Fostering the Industry of Using End of Life EV Batteries | 02, 10 | [10.7316/khnes.2021.32.4.263](https://doi.org/10.7316/khnes.2021.32.4.263) |
+| 74 | 국내 | 2021 | Policy Suggestion for Fostering the Industry of Using End of Life EV Batteries | 02, 10, 16 | [10.7316/khnes.2021.32.4.263](https://doi.org/10.7316/khnes.2021.32.4.263) |
 | 76 | 재사용·재제조 | 2026 | Fast state of health estimation of unknown lithium-ion batteries for second-life and recycling assessment | 05 | [10.1016/j.jpowsour.2026.240164](https://doi.org/10.1016/j.jpowsour.2026.240164) |
 | 80 | 재사용·재제조 | 2025 | Secondary Use of Retired Lithium-Ion Traction Batteries: A Review of Health Assessment, Interface Technology, and Supply Chain Management | 02, 05 | [10.3390/batteries12010001](https://doi.org/10.3390/batteries12010001) |
 | 86 | 재사용·재제조 | 2024 | Technology, economic, and environmental analysis of second-life batteries as stationary energy storage: A review | 02, 12 | [10.1016/j.est.2024.114393](https://doi.org/10.1016/j.est.2024.114393) |
@@ -109,6 +109,29 @@
 | 118 | 이론적 대안·실현 가능성 | 2023 | A Universal Molten Salt Method for Direct Upcycling of Spent Ni-rich Cathode towards Single-crystalline Li-rich Cathode | 04 | [10.1002/anie.202218672](https://doi.org/10.1002/anie.202218672) |
 | 119 | 이론적 대안·실현 가능성 | 2022 | Direct upcycling of mixed Ni-lean polycrystals to single-crystal Ni-rich cathode materials | 04 | [10.1016/j.chempr.2022.03.007](https://doi.org/10.1016/j.chempr.2022.03.007) |
 | 120 | 이론적 대안·실현 가능성 | 2022 | Recycling of lithium, cobalt, nickel, and manganese from end-of-life lithium-ion battery of an electric vehicle using supercritical carbon dioxide | 03, 08 | [10.1016/j.resconrec.2022.106628](https://doi.org/10.1016/j.resconrec.2022.106628) |
+
+## 2026-12 추가 (15 수거 · 운송 · 보관 · 16 사용후 배터리 제도)
+
+- 실행일: 2026-12-07
+- 새 문헌 **12편** — 기존 번호를 바꾸지 않으려고 125번부터 맨 끝에 이어 붙임
+- 확인: 해외 9편은 Crossref works API로 제목 · 학술지 · 권 · 쪽 · 저자 대조, PMID 3개는 PubMed 초록 페이지에서 DOI 짝 확인
+- 국내 3편은 KCI 논문 페이지의 서지(저자 · 학술지 · 권호 · 쪽 · DOI)와 대조하고, DOI는 doi.org 핸들 API로 해석 확인(`responseCode: 1`)
+- 기존 문헌 7편은 새 주제에서도 인용해 '인용한 주제'에 15 또는 16을 더함 (DOI 기준, 스크립트의 TOPIC_ADD)
+
+| 새 번호 | 분류 | 연도 | 제목 | 주제 | 식별자 |
+| --- | --- | --- | --- | --- | --- |
+| 125 | 해외 | 2025 | Comparisons of government policies for electric automobile battery recycling using system dynamics | 16 | [10.1016/j.wasman.2025.114892](https://doi.org/10.1016/j.wasman.2025.114892) · PMID 40393275 |
+| 126 | 해외 | 2025 | Optimizing Reverse Logistics Network for Waste Electric Vehicle Batteries: The Impact Analysis of Chinese Government Subsidies and Penalties | 16 | [10.3390/su17093885](https://doi.org/10.3390/su17093885) |
+| 127 | 해외 | 2023 | A digital solution framework for enabling electric vehicle battery circularity based on an ecosystem value optimization approach | 15 | [10.1038/s44296-023-00001-9](https://doi.org/10.1038/s44296-023-00001-9) |
+| 128 | 해외 | 2023 | Material flow analysis on the critical resources from spent power lithium-ion batteries under the framework of China's recycling policies | 16 | [10.1016/j.wasman.2023.09.039](https://doi.org/10.1016/j.wasman.2023.09.039) · PMID 37801873 |
+| 129 | 해외 | 2022 | Development of a Reverse Logistics Modeling for End-of-Life Lithium-Ion Batteries and Its Impact on Recycling Viability—A Case Study to Support End-of-Life Electric Vehicle Battery Strategy in Canada | 15 | [10.3390/su142215321](https://doi.org/10.3390/su142215321) |
+| 130 | 해외 | 2022 | LRP-Based Design of Sustainable Recycling Network for Electric Vehicle Batteries | 15 | [10.3390/pr10020273](https://doi.org/10.3390/pr10020273) |
+| 131 | 해외 | 2021 | Global implications of the EU battery regulation | 16 | [10.1126/science.abh1416](https://doi.org/10.1126/science.abh1416) · PMID 34437102 |
+| 132 | 해외 | 2021 | Lithium-Ion Batteries as Ignition Sources in Waste Treatment Processes—A Semi-Quantitate Risk Analysis and Assessment of Battery-Caused Waste Fires | 15 | [10.3390/pr9010049](https://doi.org/10.3390/pr9010049) |
+| 133 | 해외 | 2021 | Transportation of electric vehicle lithium-ion batteries at end-of-life: A literature review | 15 | [10.1016/j.resconrec.2021.105755](https://doi.org/10.1016/j.resconrec.2021.105755) |
+| 134 | 국내 | 2025 | 전기차 사용후 배터리의 준위험물 분류체계 도입 및 육상 운송 안전기준 방향에 관한 연구 | 15 | [10.34139/JSCS.2025.15.4.150](https://doi.org/10.34139/JSCS.2025.15.4.150) · KCI ART003278932 |
+| 135 | 국내 | 2025 | 전기차 폐배터리 회수를 위한 네트워크 설계 및 운영 최적화 | 15 | [10.7838/jsebs.2025.30.3.095](https://doi.org/10.7838/jsebs.2025.30.3.095) · KCI ART003237994 |
+| 136 | 국내 | 2024 | 중국 전기차 사용후 배터리의 단계별 법제도 특징분석 | 16 | [10.33575/KCRR.2024.10.1.171](https://doi.org/10.33575/KCRR.2024.10.1.171) · KCI ART003053761 |
 
 ## 번호 대응표 (기존 → 새)
 

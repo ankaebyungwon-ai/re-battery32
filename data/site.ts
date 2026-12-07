@@ -8,8 +8,8 @@ export const SITE = {
   motto: 'Finite Batteries, Infinite Resources',
   credit: 'Battery Recycling Research Project',
   year: 2026,
-  homeTitle: 'Re-Battery — 폐배터리 활용방안 14개 주제',
-  description: '폐배터리 활용방안을 처리 경로 · 지원 기술 · 평가 · 설계의 14개 주제로 정리한 학생 연구. 모든 수치에 출처를 달았습니다.',
+  homeTitle: 'Re-Battery — 폐배터리 활용방안 16개 주제',
+  description: '폐배터리 활용방안을 처리 경로 · 지원 기술 · 평가 · 설계의 16개 주제로 정리한 학생 연구. 모든 수치에 출처를 달았습니다.',
 };
 
 /* 헤더 메뉴 7개 — 순서 고정 */

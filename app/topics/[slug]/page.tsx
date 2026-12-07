@@ -1,5 +1,5 @@
 /*
- * 주제 상세 — 14쪽이 같은 틀 (프롬프트 2-3)
+ * 주제 상세 — 16쪽이 같은 틀 (프롬프트 2-3)
  * 빵부스러기 · 위 이전/다음 → 히어로(왼쪽: 번호 · 묶음 · 위치 · h1 · 요약 · 도입 / 오른쪽: 장치 그림 + 도면 표제란)
  * → 요약 숫자 3개 + 등급 범례 → [목차 | 본문 섹션 5–6개] → 이 페이지의 근거 → 이어 읽기 → 아래 이전/다음
  * 글은 content/topics/<slug>.tsx. 아직 없는 주제는 틀의 머리만 보이고 '준비 중' 표시.
@@ -23,7 +23,7 @@ import s from './topic.module.css';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;   // 14개 말고는 404
+export const dynamicParams = false;   // 16개 말고는 404
 export function generateStaticParams() {
   return TOPICS.map((t) => ({ slug: t.slug }));
 }
@@ -54,7 +54,7 @@ export default async function TopicPage({ params }: Props) {
         </div>
         <div className={s.hero}>
           <div className={s.heroText}>
-            {/* 큰 번호를 옅게 깔아 14개 중 몇 번째인지 먼저 보이게 */}
+            {/* 큰 번호를 옅게 깔아 16개 중 몇 번째인지 먼저 보이게 */}
             <span className={s.bigNo} aria-hidden="true">{t.no}</span>
             <p className={s.eyebrow}>
               <span className="mono">{t.no}</span> {g.ko}

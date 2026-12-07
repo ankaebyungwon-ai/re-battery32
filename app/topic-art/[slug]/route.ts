@@ -1,4 +1,4 @@
-/* 주제 머리의 장치 그림 — 빌드 때 14개를 정적 SVG 로 만든다 (lib/topicArt.ts) */
+/* 주제 머리의 장치 그림 — 빌드 때 16개를 정적 SVG 로 만든다 (lib/topicArt.ts) */
 import { TOPICS } from '@/data/topics';
 import { drawTopicArt } from '@/lib/topicArt';
 

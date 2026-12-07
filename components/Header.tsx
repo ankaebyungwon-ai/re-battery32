@@ -2,7 +2,7 @@
 /*
  * Header — 상단 고정 헤더
  * - 메뉴 7개 (data/site.ts 의 NAV 순서 그대로)
- * - '14개 주제' 버튼: 주제 목록 패널을 펼친다. 패널은 제목(h2) 없이 목록만 →
+ * - '16개 주제' 버튼: 주제 목록 패널을 펼친다. 패널은 제목(h2) 없이 목록만 →
  *   어느 페이지든 첫 제목은 본문의 h1
  * - 1000px 미만: '메뉴' 버튼 하나로 메뉴와 주제 목록을 함께 펼친다
  */
@@ -59,7 +59,7 @@ export default function Header() {
           aria-controls="topic-index"
           onClick={() => setTopics((v) => !v)}
         >
-          14개 주제 <span aria-hidden="true">{topics ? '▴' : '▾'}</span>
+          16개 주제 <span aria-hidden="true">{topics ? '▴' : '▾'}</span>
         </button>
 
         <button

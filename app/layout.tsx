@@ -1,6 +1,6 @@
 /*
  * layout.tsx — 모든 페이지 공통 틀
- * 본문 바로가기 → 헤더(메뉴 · 14개 주제) → <main id="main"> → 푸터
+ * 본문 바로가기 → 헤더(메뉴 · 16개 주제) → <main id="main"> → 푸터
  * PageTransitions: 페이지를 옮길 때 화면 전환 (globals.css 의 ::view-transition-*)
  */
 import type { Metadata, Viewport } from 'next';

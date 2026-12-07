@@ -10,10 +10,12 @@
  *   scaleUp        12 기술경제성     실험실 유리기구 → 파일럿 반응조 → 공장 반응조 · 블랙매스 톤백 · 가격 전광판
  *   supplyYard     13 공급망         컨테이너 더미 · 지게차(톤백) · 폐팩 더미(도시 광산) · 랙 창고
  *   passportHub    09 이력관리       QR 라벨 붙은 팩 · 스캐너 · 서버 랙 · 데이터 선
+ *   collectionDock 15 수거 · 운송     상하차장에 댄 화물차(위험물 9급 표지) · 핸드 파렛트 트럭 · 밀폐 운송함 · 칸막이 보관함 · 열화상 카메라 · 손상 배터리 격리함
+ *   policyGate     16 제도          기둥과 박공의 관청 · 깃대 · 법령 게시판 · 검사 관문(빛 막대) · 초소와 차단기 · 수레에 실린 팩
  * 화면에서 앞에 있는 것을 나중에 그린다(x + y 가 클수록, z 가 높을수록 앞).
  */
 import { K, M, C, CRYSTAL, f, EDGE, type Kit, type P3 } from './kit';
-import { led, warnSign, stackLight, tire, corrugated, pipe, flange } from './parts';
+import { led, warnSign, stackLight, tire, corrugated, pipe, flange, hatchBand, caster } from './parts';
 import { workbench, discharger, reactor, tonBag, pallet, cabinet } from './assemblies';
 import type { Device } from './devices';
 
@@ -310,4 +312,123 @@ export function passportHub(k: Kit): Device {
   return { body: o, labels: [] };
 }
 
-export const TOPIC_DEVICES = { safetyBay, robotCell, upcycleLab, certLab, lcaSite, scaleUp, supplyYard, passportHub };
+/* ════════ 15 수거 · 운송 · 보관 ════════ */
+/* 세로 면(y = 일정) 위의 마름모 위험물 표지 — 9급(그 밖의 위험물): 위쪽 절반에 검은 세로줄 */
+function class9(k: Kit, cx: number, y: number, cz: number, r: number) {
+  let o = k.poly([[cx, y, cz + r], [cx + r, y, cz], [cx, y, cz - r], [cx - r, y, cz]], '#ffffff', 'stroke="#1d2128" stroke-width=".9"');
+  for (let i = -3; i <= 3; i++) {
+    const dx = (i / 3.6) * r, top = r - Math.abs(dx) - 0.6;
+    if (top > 1) o += k.line([[cx + dx, y + 0.1, cz + 0.8], [cx + dx, y + 0.1, cz + top]], '#1d2128', 1.3);
+  }
+  return o + k.line([[cx - r * 0.25, y + 0.1, cz - r * 0.45], [cx + r * 0.25, y + 0.1, cz - r * 0.45]], '#1d2128', 1.2);
+}
+/* 밀폐 운송함: 강철 상자 + 뚜껑 띠 + 표지 */
+function transportBox(k: Kit, x: number, y: number, z: number, w = 30, d = 24, h = 20) {
+  const ST: [string, string, string] = ['#c7cdd4', '#99a2ad', '#87909b'];
+  let o = k.box(x, y, z, w, d, h, ST) + k.box(x - 1, y - 1, z + h, w + 2, d + 2, 3, ['#aeb6c0', '#7f8893', '#717a85']);
+  for (let i = 1; i < 4; i++) o += k.line([[x + (w * i) / 4, y + d + 0.1, z + 2], [x + (w * i) / 4, y + d + 0.1, z + h - 2]], '#7f8893', 0.8);
+  o += class9(k, x + w * 0.72, y + d + 0.2, z + h * 0.5, 5);
+  o += yRect(k, x + 3, x + w * 0.45, y + d + 0.2, z + h * 0.35, z + h * 0.65, '#ffffff', 'stroke="#8a939f" stroke-width=".5"');
+  return o;
+}
+export function collectionDock(k: Kit): Device {
+  let o = k.ground(-240, -100, 380, 210);
+  // 보관 구역 (뒤 오른쪽): 바닥 칸 표시 · 칸막이 보관함 3개 (서로 떨어뜨려 둠)
+  o += pad(k, 150, -84, 352, 40, '#dde1e6');
+  for (const x of [150, 214, 278, 352]) o += k.line([[x, -84, 0.4], [x, 40, 0.4]], '#e3b23c', 2.2);
+  o += k.line([[150, 40, 0.4], [352, 40, 0.4]], '#e3b23c', 2.2);
+  // 열화상 카메라 기둥 (보관 구역 뒤 오른쪽): 보관함을 내려다봄
+  const cx = 350, cy = -82;
+  o += k.box(cx, cy, 0, 4, 4, 104, M.galv) + k.box(cx - 12, cy - 2, 98, 14, 8, 8, M.dark) + yRect(k, cx - 10, cx - 5, cy + 6.1, 100, 104, '#e9802f');
+  for (const t of [[190, 10, 0.5], [250, 10, 0.5], [310, 10, 0.5]] as P3[]) o += k.path([[cx - 10, cy + 6, 100], t], '#e9802f', 0.9, 'stroke-dasharray="4 5" opacity=".7"');
+  const CAB: [string, string, string] = ['#8d97a3', '#66707c', '#58616c'];
+  for (const x of [160, 224, 288]) {
+    o += k.box(x, -66, 0, 44, 36, 60, CAB) + k.box(x - 2, -68, 60, 48, 40, 3, ['#a3acb6', '#7b8490', '#6d7681']);
+    o += k.line([[x + 22, -29.9, 3], [x + 22, -29.9, 57]], '#3f4652', 1);
+    for (let r = 0; r < 4; r++) o += k.line([[x + 5, -29.9, 44 + r * 3.2], [x + 17, -29.9, 44 + r * 3.2]], '#3f4652', 0.9);
+    o += hatchBand(k, x, x + 44, -29.9, 4, 8) + warnSign(k, x + 28, -29.8, 40, 8) + led(k, [x + 40, -29.8, 52], '#3fae6e', 0, '');
+  }
+  // 화물차 (왼쪽): 뒷문을 상하차장에 댄 모습 — 운전석 · 적재함 · 옆 띠 · 9급 위험물 표지
+  const tx = -212, ty = 64;
+  o += k.box(tx, ty, 9, 172, 46, 6, M.dark);
+  o += k.box(tx, ty, 15, 40, 46, 38, ['#eef1f5', '#c9d0d8', '#b7bfc9']) + k.box(tx + 2, ty + 2, 53, 34, 42, 6, ['#dfe4ea', '#bcc4cd', '#aab3bd']);
+  o += yRect(k, tx + 6, tx + 30, ty + 46.1, 34, 49, '#3e5268') + k.line([[tx + 33, ty + 46.1, 30], [tx + 37, ty + 46.1, 30]], '#5f6873', 1.6);
+  o += k.box(tx + 42, ty, 15, 130, 46, 64, ['#f7f8fa', '#e1e6ec', '#cdd4dc']);
+  o += yRect(k, tx + 44, tx + 170, ty + 46.1, 22, 27, '#1d3f9e') + yRect(k, tx + 44, tx + 170, ty + 46.1, 28, 29.5, '#d9611a');
+  o += class9(k, tx + 140, ty + 46.2, 52, 11);
+  o += xRect(k, tx + 172.1, ty + 4, ty + 42, 17, 77, '#2b313b');
+  o += xRect(k, tx + 172.2, ty + 46, ty + 70, 17, 77, '#e8ecf0', EDGE) + k.line([[tx + 172.3, ty + 50, 46], [tx + 172.3, ty + 66, 46]], '#9aa3ae', 1.2);
+  for (const wx of [tx + 22, tx + 112, tx + 142]) o += tire(k, [wx, ty + 46.3, 10], 10);
+  // 상하차장 (가운데): 높인 콘크리트 판 + 앞 가장자리 경고 줄무늬 + 차와 잇는 발판
+  const DZ = 24, CON: [string, string, string] = ['#e4e7eb', '#c6cbd2', '#b4bac2'];
+  o += k.box(-38, 24, 0, 176, 128, DZ, CON);
+  o += hatchBand(k, -38, 138, 152.1, DZ - 4, DZ);
+  o += k.poly([[-38, 74, DZ + 0.1], [-26, 74, DZ + 0.1], [-26, 104, DZ + 0.1], [-38, 104, DZ + 0.1]], '#8a939f', EDGE);
+  // 쌓아 둔 운송함 (상하차장 뒤쪽)
+  o += transportBox(k, 6, 34, DZ) + transportBox(k, 44, 34, DZ) + transportBox(k, 6, 34, DZ + 23);
+  // 핸드 파렛트 트럭이 옮기는 운송함 (상하차장 앞쪽)
+  const jx = 50, jy = 98;
+  for (const y of [jy + 3, jy + 19]) o += k.box(jx - 2, y, DZ + 1, 40, 4, 2.2, M.hv);
+  o += k.box(jx, jy, DZ + 3.2, 34, 28, 3, M.wood);
+  o += transportBox(k, jx + 2, jy + 2, DZ + 6.2, 30, 24, 22);
+  o += k.box(jx + 38, jy + 6, DZ, 10, 16, 9, M.hv) + k.disc('y', [jx + 43, jy + 22.2, DZ + 2.6], 2.6, '#1d2128');
+  o += k.path([[jx + 46, jy + 14, DZ + 9], [jx + 60, jy + 14, DZ + 38]], '#1d2128', 2.2) + k.path([[jx + 58, jy + 8, DZ + 38], [jx + 62, jy + 20, DZ + 38]], '#1d2128', 3);
+  // 손상 배터리 격리함 (앞 오른쪽, 바닥): 붉은 함 + 줄무늬 + 경고 표지
+  const ix = 196, iy = 98;
+  o += k.box(ix, iy, 0, 54, 40, 30, ['#d0543c', '#a63f2c', '#8c3424']) + k.box(ix - 1, iy - 1, 30, 56, 42, 3, ['#b9472f', '#8c3424', '#7a2e20']);
+  o += hatchBand(k, ix, ix + 54, iy + 40.1, 4, 9) + warnSign(k, ix + 20, iy + 40.2, 14, 11);
+  return { body: o, labels: [] };
+}
+
+/* ════════ 16 사용후 배터리 제도 ════════ */
+export function policyGate(k: Kit): Device {
+  let o = k.ground(-170, -140, 360, 200);
+  // 관청 (뒤 왼쪽): 기단 3단 · 건물 몸통 · 기둥 6개 · 처마 · 박공 지붕
+  const STONE: [string, string, string] = ['#f3efe6', '#dad3c5', '#c9c1b1'];
+  o += k.box(-126, -118, 0, 196, 96, 4, STONE) + k.box(-120, -112, 4, 184, 84, 4, STONE) + k.box(-114, -106, 8, 172, 72, 4, STONE);
+  o += k.box(-104, -100, 12, 152, 36, 60, ['#f3efe6', '#e4ded2', '#d6cfc0']);
+  o += yRect(k, -44, -24, -63.9, 12, 44, '#3a414c') + k.line([[-34, -63.8, 12], [-34, -63.8, 44]], '#5f6873', 0.8);
+  for (const x of [-80, -52, -16, 12]) o += yRect(k, x, x + 12, -63.9, 34, 52, '#6f7f93');
+  for (const x of [-96, -68, -40, -12, 16, 40]) o += k.cyl(x, -46, 12, 58, 4.6, 'url(#ls-cyl)', '#ece7dc');
+  o += k.box(-108, -104, 70, 160, 64, 8, STONE);
+  const ry0 = -104, ry1 = -40, RZ = 94;
+  o += k.poly([[-28, ry0, RZ], [52, ry0, 78], [52, ry1, 78], [-28, ry1, RZ]], '#ddd6c8', EDGE);
+  o += k.poly([[-108, ry1, 78], [52, ry1, 78], [-28, ry1, RZ]], '#f3efe6', EDGE);
+  o += k.poly([[-92, ry1 + 0.1, 80], [36, ry1 + 0.1, 80], [-28, ry1 + 0.1, RZ - 4]], '#e6e0d3');
+  { const [ex, ey] = k.P([-28, ry1 + 0.2, 85.5]); o += `<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="4.2" ry="3.6" fill="#c9c1b1"/>`; }
+  // 깃대 3개 (건물 앞 왼쪽): 무늬 없는 깃발
+  for (const [i, c] of ['#1d3f9e', '#f4f6f8', '#1b7a5a'].entries()) {
+    const fx = -150 + i * 22, fy = 0;
+    o += k.cyl(fx, fy, 0, 2.5, 3, '#8a939f', '#c9ced6') + k.box(fx - 0.6, fy - 0.6, 0, 1.2, 1.2, 110, M.galv);
+    o += k.poly([[fx, fy, 108], [fx, fy + 24, 104], [fx, fy + 26, 96], [fx, fy + 2, 92]], c, 'stroke="#8a939f" stroke-width=".6"');
+  }
+  // 법령 게시판 (가운데 뒤): 다리 2개 + 판 + 머리띠 + 글줄
+  const bx = 92, by = -6;
+  for (const x of [bx + 4, bx + 58]) o += k.box(x, by - 2, 0, 3, 3, 56, M.galv);
+  o += yRect(k, bx, bx + 66, by + 1, 22, 58, '#ffffff', EDGE) + yRect(k, bx, bx + 66, by + 1.1, 51, 58, '#1d3f9e');
+  for (let i = 0; i < 6; i++) o += k.line([[bx + 5, by + 1.2, 45 - i * 4], [bx + [52, 44, 56, 38, 50, 30][i], by + 1.2, 45 - i * 4]], '#aab2bc', 0.9);
+  o += k.line([[bx + 5, by + 1.2, 25], [bx + 22, by + 1.2, 25]], '#1d2128', 1.4);
+  // 검사 차로 (앞): 바닥 판 · 진행 화살표
+  o += pad(k, 30, 60, 340, 140, '#d8dce2');
+  for (const x of [60, 200, 300]) o += k.path([[x, 92, 0.4], [x + 12, 100, 0.4], [x, 108, 0.4]], '#ffffff', 2.4);
+  // 초소 (차로 뒤 오른쪽): 몸통 · 창 띠 · 처마
+  o += k.box(236, 10, 0, 42, 34, 44, ['#f4f6f8', '#dde2e8', '#cbd2da']) + k.box(232, 6, 44, 50, 42, 4, M.steelD);
+  o += yRect(k, 240, 274, 44.1, 24, 38, '#3e5268') + xRect(k, 278.1, 14, 40, 24, 38, '#3e5268');
+  // 차단기: 받침 + 빨강 · 흰 줄무늬 막대 (차로를 가로지름)
+  o += k.box(246, 50, 0, 10, 8, 26, M.yel);
+  for (let i = 0; i < 6; i++) o += k.box(249, 58 + i * 13, 21, 3, 13, 3, [i % 2 ? '#ffffff' : '#d23b30', i % 2 ? '#e3e7ec' : '#a62c23', i % 2 ? '#d2d8df' : '#8c251d']);
+  // 수레에 실린 팩 (검사 관문 앞)
+  const cx0 = 66, cy0 = 70;
+  o += k.box(cx0, cy0, 6, 64, 44, 4, M.steelD);
+  for (const [dx, dy] of [[6, 6], [58, 6], [6, 38], [58, 38]]) o += caster(k, cx0 + dx, cy0 + dy);
+  o += k.pack(cx0 + 2, cy0 + 2, 10, 0.1);
+  o += k.path([[cx0, cy0 + 22, 10], [cx0 - 14, cy0 + 22, 34]], '#3a414c', 2) + k.path([[cx0 - 14, cy0 + 12, 34], [cx0 - 14, cy0 + 32, 34]], '#3a414c', 2.6);
+  // 검사 관문: 기둥 2개 · 윗보 · 초록 빛 막대 · 기둥의 감지판
+  const gx = 160;
+  for (const y of [56, 136]) { o += k.box(gx, y, 0, 8, 6, 62, M.machL); o += yRect(k, gx + 1, gx + 7, y + 6.1, 14, 50, '#2b313b'); }
+  o += k.box(gx, 56, 62, 8, 86, 7, M.machL) + yRect(k, gx + 1, gx + 7, 142.1, 63, 68, '#3fae6e');
+  for (let i = 0; i < 6; i++) o += led(k, [gx + 8.1, 66 + i * 13, 64.5], '#3fae6e', i, '');
+  return { body: o, labels: [] };
+}
+
+export const TOPIC_DEVICES = { safetyBay, robotCell, upcycleLab, certLab, lcaSite, scaleUp, supplyYard, passportHub, collectionDock, policyGate };

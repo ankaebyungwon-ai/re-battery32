@@ -1,0 +1,128 @@
+[
+  {
+    "c": "intl",
+    "t": "Transportation of electric vehicle lithium-ion batteries at end-of-life: A literature review",
+    "a": "Slattery, Dunn, Kendall",
+    "v": "Resources, Conservation and Recycling 174: 105755",
+    "y": 2021,
+    "doi": "10.1016/j.resconrec.2021.105755",
+    "tp": ["15"]
+  },
+  {
+    "c": "intl",
+    "t": "Development of a Reverse Logistics Modeling for End-of-Life Lithium-Ion Batteries and Its Impact on Recycling Viability—A Case Study to Support End-of-Life Electric Vehicle Battery Strategy in Canada",
+    "a": "Gonzales-Calienes, Yu, Bensebaa",
+    "v": "Sustainability 14(22): 15321",
+    "y": 2022,
+    "af": "캐나다 국립연구위원회(NRC)",
+    "doi": "10.3390/su142215321",
+    "tp": ["15"]
+  },
+  {
+    "c": "intl",
+    "t": "LRP-Based Design of Sustainable Recycling Network for Electric Vehicle Batteries",
+    "a": "Hu, Yan, Zhang, Feng, Wang, Ying, Zhang",
+    "v": "Processes 10(2): 273",
+    "y": 2022,
+    "af": "우한과학기술대학교 (중국) / 브라이턴대학교 (영국)",
+    "doi": "10.3390/pr10020273",
+    "tp": ["15"]
+  },
+  {
+    "c": "intl",
+    "t": "A digital solution framework for enabling electric vehicle battery circularity based on an ecosystem value optimization approach",
+    "a": "Kumar, Huyn, Vennelakanti",
+    "v": "npj Materials Sustainability 1: 1",
+    "y": 2023,
+    "doi": "10.1038/s44296-023-00001-9",
+    "tp": ["15"]
+  },
+  {
+    "c": "intl",
+    "t": "Lithium-Ion Batteries as Ignition Sources in Waste Treatment Processes—A Semi-Quantitate Risk Analysis and Assessment of Battery-Caused Waste Fires",
+    "a": "Nigl, Baldauf, Hohenberger, Pomberger",
+    "v": "Processes 9(1): 49",
+    "y": 2021,
+    "af": "레오벤 광업대학교 (오스트리아)",
+    "doi": "10.3390/pr9010049",
+    "n": "가정 · 소형 배터리(포터블)를 주로 다룬 연구",
+    "tp": ["15"]
+  },
+  {
+    "c": "dom",
+    "t": "전기차 사용후 배터리의 준위험물 분류체계 도입 및 육상 운송 안전기준 방향에 관한 연구",
+    "a": "유정현 · 이영삼 · 김종훈",
+    "v": "표준인증안전학회지 15(4): 150–162",
+    "y": 2025,
+    "af": "오산대학교",
+    "doi": "10.34139/JSCS.2025.15.4.150",
+    "kci": "ART003278932",
+    "tp": ["15"]
+  },
+  {
+    "c": "dom",
+    "t": "전기차 폐배터리 회수를 위한 네트워크 설계 및 운영 최적화",
+    "a": "박서연 · 차승원 · 이평희 · 강하늘 · 한준희",
+    "v": "한국디지털산업학회지 30(3): 95–116",
+    "y": 2025,
+    "af": "부산대학교",
+    "doi": "10.7838/jsebs.2025.30.3.095",
+    "kci": "ART003237994",
+    "tp": ["15"]
+  },
+  {
+    "c": "intl",
+    "t": "Global implications of the EU battery regulation",
+    "a": "Melin, Rajaeifar, Ku, Kendall, Harper, Heidrich",
+    "v": "Science 373(6553): 384–387",
+    "y": 2021,
+    "af": "Circular Energy Storage / 뉴캐슬대 / 패러데이 연구소 / UC 데이비스 / 버밍엄대",
+    "doi": "10.1126/science.abh1416",
+    "pmid": "34437102",
+    "n": "관점(Policy Forum) 글",
+    "tp": ["16"]
+  },
+  {
+    "c": "intl",
+    "t": "Comparisons of government policies for electric automobile battery recycling using system dynamics",
+    "a": "Wu, Li, Huang",
+    "v": "Waste Management 203: 114892",
+    "y": 2025,
+    "doi": "10.1016/j.wasman.2025.114892",
+    "pmid": "40393275",
+    "n": "모의(시스템 다이내믹스) 연구",
+    "tp": ["16"]
+  },
+  {
+    "c": "intl",
+    "t": "Material flow analysis on the critical resources from spent power lithium-ion batteries under the framework of China's recycling policies",
+    "a": "Zong 외 7인",
+    "v": "Waste Management 171: 463–472",
+    "y": 2023,
+    "doi": "10.1016/j.wasman.2023.09.039",
+    "pmid": "37801873",
+    "tp": ["16"]
+  },
+  {
+    "c": "intl",
+    "t": "Optimizing Reverse Logistics Network for Waste Electric Vehicle Batteries: The Impact Analysis of Chinese Government Subsidies and Penalties",
+    "a": "Fan, Li, Gao, Li",
+    "v": "Sustainability 17(9): 3885",
+    "y": 2025,
+    "af": "허난이공대학교 (중국)",
+    "doi": "10.3390/su17093885",
+    "n": "정저우 사례에 적용한 모의 최적화 연구",
+    "tp": ["16"]
+  },
+  {
+    "c": "dom",
+    "t": "중국 전기차 사용후 배터리의 단계별 법제도 특징분석",
+    "a": "최해옥 · 윤성혜",
+    "v": "한중관계연구 10(1): 171–191",
+    "y": 2024,
+    "af": "과학기술정책연구원 / 원광대학교 한중관계연구원",
+    "doi": "10.33575/KCRR.2024.10.1.171",
+    "kci": "ART003053761",
+    "tp": ["16"]
+  }
+]

@@ -4,6 +4,7 @@ build-refs.py — 참고문헌 데이터 만들기 (2단계)
 입력
   source-105.json          기존 사이트(battery-recycling-xi) 참고문헌 105편 원본 그대로
   additions-2026-11.json   이번에 새로 찾아 Crossref로 확인한 문헌
+  additions-2026-12.json   15 · 16 주제를 더하며 찾은 문헌 — 기존 번호를 지키려고 맨 끝에 이어 붙인다
 출력
   ../../data/references.ts   사이트가 쓰는 목록 (분류별 최신순, 번호 새로 매김)
   ../../docs/references-verification.md   검증 기록 (무엇을 어디서 확인했고 무엇을 고쳤는지)
@@ -21,6 +22,18 @@ HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 src = json.load(open(HERE / 'source-105.json', encoding='utf-8'))
 add = json.load(open(HERE / 'additions-2026-11.json', encoding='utf-8'))
+add12 = json.load(open(HERE / 'additions-2026-12.json', encoding='utf-8'))
+
+# 2026-12: 이미 있는 문헌을 새 주제(15 · 16)에서도 인용 → '인용한 주제'에 더함 (DOI 기준)
+TOPIC_ADD = {
+  '10.1016/j.isci.2021.102787': ['15'],        # Lander 2021 — 운송 거리 · 국내 재활용
+  '10.1177/0734242x211022658': ['15'],         # Torabian 2022 — 보관 · 운송 전 방전
+  '10.31536/jols.2025.22.1.005': ['16'],       # 김종우 2025 — 법제 개선
+  '10.32390/ksmer.2024.61.5.388': ['16'],      # 이경아 · 차종문 2024 — EU 규정과 한국
+  '10.7316/khnes.2021.32.4.263': ['16'],       # Lee · Lim 2021 — 정책 제안
+  '10.1016/j.oneear.2024.06.017': ['16'],      # Zhou 2024 — EU 재생원료 목표
+  '10.3390/ma19061235': ['16'],                # Zhang 2026 — 삼중고(규제)
+}
 
 # ── 1. 기존 105편에서 고친 곳 (Crossref · KCI 원본 기준) ─────────────
 FIX = {
@@ -65,6 +78,7 @@ FIX = {
 
 # 검증 결과 (출처별)
 CHECKS = {
+  'added12': len(add12),
   'crossref': 100, 'doiHandle': ['10.22680/kasa2025.17.4.092', '10.5762/KAIS.2018.19.9.326'],
   'pmidPairs': 34, 'kci': 13, 'arxiv': 1, 'added': len(add),
 }
@@ -91,6 +105,11 @@ for r in add:
     r = dict(r); r['o'] = None; r['_fix'] = {}; r['added'] = '2026-11'
     rows.append(r)
 
+for r in rows:
+    extra = TOPIC_ADD.get((r.get('doi') or '').lower())
+    if extra: r['tp'] = sorted(set(r['tp']) | set(extra))
+assert sum(1 for r in rows if (r.get('doi') or '').lower() in TOPIC_ADD) == len(TOPIC_ADD), 'TOPIC_ADD DOI 불일치'
+
 set_aside = [r for r in rows if r['o'] in UNREACHABLE]
 rows = [r for r in rows if r['o'] not in UNREACHABLE]
 
@@ -98,6 +117,15 @@ rows = [r for r in rows if r['o'] not in UNREACHABLE]
 rows.sort(key=lambda r: (CAT_ORDER.index(r['c']), -r['y'], r['t'].lower()))
 for i, r in enumerate(rows, 1):
     r['id'] = i
+# 2026-12 추가분: 같은 규칙(분류 → 최신순)으로 정렬하되 번호는 125번부터 (기존 번호가 바뀌면 본문 인용이 깨짐)
+new12 = []
+for r in add12:
+    r = dict(r); r['o'] = None; r['_fix'] = {}; r['added'] = '2026-12'
+    new12.append(r)
+new12.sort(key=lambda r: (CAT_ORDER.index(r['c']), -r['y'], r['t'].lower()))
+for r in new12:
+    r['id'] = len(rows) + 1
+    rows.append(r)
 
 # 중복 DOI 검사
 dois = [r['doi'].lower() for r in rows if r.get('doi')]
@@ -123,6 +151,7 @@ ts = f'''/*
  * 직접 고치지 말고 scripts/refs/*.json 을 고친 뒤 `python3 scripts/refs/build-refs.py` 실행.
  *
  * 순서: 분류(해외 → 국내 → 재사용·재제조 → 이론적 대안) 안에서 연도 최신순, 번호는 사이트 전체에서 하나.
+ * 2026-12 추가분(125번부터)은 기존 번호를 지키려고 맨 끝에 이어 붙였다.
  * oldId 는 기존 사이트(battery-recycling-xi)의 번호 — 옮긴 문헌 추적용.
  * 검증 기록: docs/references-verification.md
  */
@@ -142,7 +171,7 @@ export interface Reference {{
   kci?: string;
   arxiv?: string;
   note?: string;
-  topics: string[];      // 인용한 주제 번호 ('01'–'14')
+  topics: string[];      // 인용한 주제 번호 ('01'–'16')
   oldId?: number;        // 기존 사이트 번호
   addedIn?: string;      // 이번 개편에서 추가한 문헌
 }}
@@ -221,8 +250,19 @@ for r in set_aside:
     md.append(f"| {r['o']} | {r['t']} | {u['reason']} | [{u['altLabel']}]({u['alt']}) |")
 md += ['', '## 새로 추가한 문헌', '', '| 새 번호 | 분류 | 연도 | 제목 | 주제 | DOI |', '| --- | --- | --- | --- | --- | --- |']
 for r in rows:
-    if r['added']:
+    if r['added'] == '2026-11':
         md.append(f"| {r['id']} | {CAT_KO[r['c']]} | {r['y']} | {r['t']} | {', '.join(r['tp'])} | [{r['doi']}](https://doi.org/{r['doi']}) |")
+md += ['', '## 2026-12 추가 (15 수거 · 운송 · 보관 · 16 사용후 배터리 제도)', '',
+  '- 실행일: 2026-12-07',
+  f'- 새 문헌 **{len(add12)}편** — 기존 번호를 바꾸지 않으려고 125번부터 맨 끝에 이어 붙임',
+  '- 확인: 해외 9편은 Crossref works API로 제목 · 학술지 · 권 · 쪽 · 저자 대조, PMID 3개는 PubMed 초록 페이지에서 DOI 짝 확인',
+  '- 국내 3편은 KCI 논문 페이지의 서지(저자 · 학술지 · 권호 · 쪽 · DOI)와 대조하고, DOI는 doi.org 핸들 API로 해석 확인(`responseCode: 1`)',
+  '- 기존 문헌 7편은 새 주제에서도 인용해 \'인용한 주제\'에 15 또는 16을 더함 (DOI 기준, 스크립트의 TOPIC_ADD)', '',
+  '| 새 번호 | 분류 | 연도 | 제목 | 주제 | 식별자 |', '| --- | --- | --- | --- | --- | --- |']
+for r in rows:
+    if r['added'] == '2026-12':
+        ident = f"[{r['doi']}](https://doi.org/{r['doi']})" + (f" · KCI {r['kci']}" if r.get('kci') else '') + (f" · PMID {r['pmid']}" if r.get('pmid') else '')
+        md.append(f"| {r['id']} | {CAT_KO[r['c']]} | {r['y']} | {r['t']} | {', '.join(r['tp'])} | {ident} |")
 md += ['', '## 번호 대응표 (기존 → 새)', '', '기존 사이트 번호로 쓴 글을 옮길 때 씁니다.', '',
        ', '.join(f"{r['o']}→{r['id']}" for r in sorted([x for x in rows if x['o']], key=lambda x: x['o']))]
 (ROOT / 'docs').mkdir(exist_ok=True)

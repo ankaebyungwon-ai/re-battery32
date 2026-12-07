@@ -45,7 +45,7 @@ export default function Home() {
         <div className="wrap">
           <p className="label">폐배터리 활용방안 · 학생 연구 · 문헌 {REFERENCES.length}편</p>
           <h1 id="h-intro" style={{ marginTop: 10 }}>버려진 배터리를 다시 자원으로</h1>
-          <p className="lead">재제조부터 분해를 고려한 설계까지, 다 쓴 전기차 배터리가 갈 수 있는 길을 열네 가지 주제로 정리했습니다. 모든 수치에는 출처를 달았습니다.</p>
+          <p className="lead">재제조부터 분해를 고려한 설계까지, 다 쓴 전기차 배터리가 갈 수 있는 길을 열여섯 가지 주제로 정리했습니다. 모든 수치에는 출처를 달았습니다.</p>
           <div className={s.introGrid}>
             <LifeStory steps={LIFE} dur={SCENE_DUR} />
             <div className={s.introSide}>
@@ -72,7 +72,7 @@ export default function Home() {
       {/* LAYERS */}
       <section id="s-layers" className="section" aria-labelledby="h-layers">
         <div className="wrap">
-          <Head tag="LAYERS" id="h-layers" title="열네 주제, 네 가지 질문">
+          <Head tag="LAYERS" id="h-layers" title="열여섯 주제, 네 가지 질문">
             주제는 서로 다른 질문에 답합니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 아는지, 애초에 어떻게 만들지.
           </Head>
           <ol className={s.layers}>
@@ -98,9 +98,9 @@ export default function Home() {
       {/* TOPICS */}
       <section id="s-topics" className="section" aria-labelledby="h-topics">
         <div className="wrap">
-          <Head tag="TOPICS" id="h-topics" title="주제 14개">카드를 누르면 짧은 요약이, 요약 아래 링크로 보고서가 열립니다.</Head>
+          <Head tag="TOPICS" id="h-topics" title={`주제 ${TOPICS.length}개`}>카드를 누르면 짧은 요약이, 요약 아래 링크로 보고서가 열립니다.</Head>
           <TopicCards
-            tabs={[{ id: 'all', label: '전체 14' }, ...GROUPS.map((g) => ({ id: g.id, label: `${g.letter} ${g.ko} ${topicsIn(g.id).length}` }))]}
+            tabs={[{ id: 'all', label: `전체 ${TOPICS.length}` }, ...GROUPS.map((g) => ({ id: g.id, label: `${g.letter} ${g.ko} ${topicsIn(g.id).length}` }))]}
             cards={TOPICS.map((t) => ({ no: t.no, slug: t.slug, title: t.title, en: t.en, group: t.group, tagline: t.tagline, summary: SUMMARY[t.slug] }))}
           />
         </div>
@@ -132,7 +132,7 @@ export default function Home() {
           <Head tag="ARCHIVE" id="h-report" title="모든 수치에는 출처가 있습니다" />
           <ul className={s.arch}>
             {[
-              { href: '/topics', t: '주제 한눈에', d: '네 묶음 · 14개 주제와 조사의 깊이' },
+              { href: '/topics', t: '주제 한눈에', d: `네 묶음 · ${TOPICS.length}개 주제와 조사의 깊이` },
               { href: '/about', t: '사이트 소개', d: '왜 이 연구를 했는지, 근거 등급을 어떻게 매겼는지' },
               { href: '/references', t: `참고문헌 ${REFERENCES.length}편`, d: 'DOI · PMID · KCI 로 하나씩 확인한 목록' },
               { href: '/lab', t: '실험실', d: 'BMS 보호 회로 돌려 보기 · 보드 3D 작업대' },
