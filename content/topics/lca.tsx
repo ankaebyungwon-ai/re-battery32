@@ -1,5 +1,5 @@
 /*
- * 11 전과정평가 — 2026-12-01 다시 조사해 작성
+ * 12 전과정평가 — 2026-12-01 다시 조사해 작성
  *  - 숫자는 논문 초록에서 대조. 국내 문헌(57 · 63)은 제목 범위의 서술만 인용
  */
 import Link from 'next/link';
@@ -43,8 +43,8 @@ const lca: TopicContent = {
           <p>배터리의 일생은 원료 채굴에서 시작해 제조 · 사용을 거쳐, 재사용과 재활용으로 이어집니다. LCA는 이 모든 단계의 영향을 합산합니다. 여기서 ‘무엇을 대신했는가’가 결과를 크게 바꿉니다 — 재활용 원료가 광산 원료를, 재사용 배터리가 새 배터리를 대신한 만큼 이득으로 칩니다.</p>
           <Figure n={1} interactive concept caption={<>배터리 전과정의 단계. 상자를 누르면 해당 주제로 이동합니다.</>}>
             <Flow label="배터리 전과정" items={[
-              { title: '원료 채굴 · 정제', sub: '13 공급망', href: '/topics/supply-chain' },
-              { title: '제조', sub: '14 설계', href: '/topics/design-for-disassembly' },
+              { title: '원료 채굴 · 정제', sub: '14 공급망', href: '/topics/supply-chain' },
+              { title: '제조', sub: '16 설계', href: '/topics/design-for-disassembly' },
               { title: '사용 (전기차)', sub: '충전 전력이 관건' },
               { title: '재사용 (ESS)', sub: '02 재사용', href: '/topics/reuse' },
               { title: '재활용', sub: '03 재활용', href: '/topics/recycling', tone: 'accent' },
@@ -122,7 +122,7 @@ const lca: TopicContent = {
           <Figure n={5} cite={[75]} caption={<>배터리 1 kWh당 지구온난화 영향(kg CO₂ eq). 음수는 새 배터리를 대신해 줄어든 배출이 더 크다는 뜻입니다. 같은 그림이 <Link href="/topics/reuse">02 재사용</Link>에도 있습니다.</>}>
             <GwpBars />
           </Figure>
-          <p>한편 화석연료 전기 비중이 높은 중국을 가정해 LFP와 NCM을 비교한 연구에서는, 첫 번째 · 두 번째 사용 단계가 전 과정 환경 영향의 대부분을 차지했습니다. NCM이 전체 환경 성능은 더 좋았지만 수명은 더 짧았습니다<Cite id={97} />. 결국 배터리의 환경 성적표는 <b>어떤 전기로 충전하느냐</b>에 크게 달려 있습니다. 비용까지 함께 따지는 방법은 <Link href="/topics/techno-economic">12 기술경제성 분석</Link>에서 이어집니다.</p>
+          <p>한편 화석연료 전기 비중이 높은 중국을 가정해 LFP와 NCM을 비교한 연구에서는, 첫 번째 · 두 번째 사용 단계가 전 과정 환경 영향의 대부분을 차지했습니다. NCM이 전체 환경 성능은 더 좋았지만 수명은 더 짧았습니다<Cite id={97} />. 결국 배터리의 환경 성적표는 <b>어떤 전기로 충전하느냐</b>에 크게 달려 있습니다. 비용까지 함께 따지는 방법은 <Link href="/topics/techno-economic">13 기술경제성 분석</Link>에서 이어집니다.</p>
         </>
       ),
     },

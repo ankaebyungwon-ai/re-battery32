@@ -5,7 +5,7 @@
  *  - site 의 숫자 · 날짜는 주제 페이지 본문과 같은 값만 쓴다. 본문을 고치면 여기도 고친다.
  *  - match: 본문에서 이 용어를 찾을 글자들(앞에 있을수록 먼저 찾음). 비우면 자동 연결하지 않는다
  *    (재제조 · 재사용처럼 곳곳에 나오는 기본 낱말은 밑줄이 너무 많아져서 용어 모음에만 둔다).
- *  - home: 이 용어가 곧 그 주제인 페이지(예: LCA ↔ 11 전과정평가). 그 페이지에서는 본문에 밑줄을 달지 않는다.
+ *  - home: 이 용어가 곧 그 주제인 페이지(예: LCA ↔ 12 전과정평가). 그 페이지에서는 본문에 밑줄을 달지 않는다.
  * JSX 없이 글자만 둔다 — 검사 스크립트(node)가 그대로 읽는다.
  */
 import type { Tier } from './stats.ts';
@@ -92,14 +92,14 @@ export const TERMS: Term[] = [
   {
     id: 'ncm-lfp', term: 'NCM · LFP', aka: '양극재의 두 대표 계열 (NCM 은 NMC 라고도 씀)', group: 'parts',
     short: 'NCM은 니켈 · 코발트 · 망간 산화물 양극재로 에너지 밀도가 높습니다. LFP는 리튬 인산철 양극재로 값싸고 안정적이지만, 되찾을 값비싼 금속이 적습니다.',
-    site: '양극 화학(NMC · NCA · LFP)과 재활용 공정을 함께 바꿔 가며 환경 영향을 비교한 연구가 있습니다(11 전과정평가).',
-    tier: 'academic', refs: [44], topics: ['lca', 'recycling'], match: ['LFP', 'NCM'],
+    site: '양극 화학(NMC · NCA · LFP)과 재활용 공정을 함께 바꿔 가며 환경 영향을 비교한 연구가 있습니다(12 전과정평가).',
+    tier: 'academic', refs: [44], topics: ['recycling', 'lca'], match: ['LFP', 'NCM'],
   },
   {
     id: 'electrolyte', term: '전해액', aka: 'Electrolyte', group: 'parts',
     short: '양극과 음극 사이에서 리튬 이온이 오가는 통로가 되는 액체. 불붙기 쉬운 유기 용매에 리튬염(LiPF₆)을 녹여 만듭니다.',
     site: '재활용 공정에서 불과 유독 가스의 주된 원인이며, 지금은 대부분 태워지거나 버려집니다(08 부산물 회수).',
-    tier: 'author', topics: ['byproduct-recovery', 'safety'], home: 'byproduct-recovery', match: ['전해액'],
+    tier: 'author', topics: ['safety', 'byproduct-recovery'], home: 'byproduct-recovery', match: ['전해액'],
   },
 
   /* ── 진단 · 안전 ── */
@@ -108,13 +108,13 @@ export const TERMS: Term[] = [
     short: '배터리가 지금 담을 수 있는 용량이 새것일 때의 몇 %인지 나타낸 값. 100%에서 시작해 쓸수록 줄어듭니다.',
     site: '전기차에서 은퇴하는 시점은 흔히 약 80%로 잡고, 첫 번째 삶의 끝을 70–80%로 넓게 보는 리뷰도 있습니다.',
     note: '이 사이트의 계단 그림과 갈림길 계산기는 80% 이상 재제조 · 60–80% 재사용 · 60% 미만 재활용을 어림값으로 씁니다. 문헌과 용도마다 다릅니다.',
-    tier: 'academic', refs: [98, 80], topics: ['soh-diagnosis', 'reuse'], home: 'soh-diagnosis', match: ['잔존용량', 'SOH'],
+    tier: 'academic', refs: [98, 80], topics: ['reuse', 'soh-diagnosis'], home: 'soh-diagnosis', match: ['잔존용량', 'SOH'],
   },
   {
     id: 'sos', term: '안전 상태', aka: 'SOS · State of Safety', group: 'health',
     short: '배터리가 열 · 전기 면에서 위험한 상태로 가고 있지 않은지를 나타내는 지표. 용량이 충분해도 안전 상태가 나쁘면 다시 쓸 수 없습니다.',
     site: '재사용으로 가려면 잔존용량과 함께 잽니다. 오래된 배터리일수록 위험이 커서 더 중요합니다(05 잔존수명 진단).',
-    tier: 'academic', refs: [80], topics: ['soh-diagnosis', 'reuse'], home: 'soh-diagnosis', match: ['SOS'],
+    tier: 'academic', refs: [80], topics: ['reuse', 'soh-diagnosis'], home: 'soh-diagnosis', match: ['SOS'],
   },
   {
     id: 'soc', term: '충전 상태', aka: 'SOC · State of Charge', group: 'health',
@@ -171,13 +171,13 @@ export const TERMS: Term[] = [
   {
     id: 'lca', term: '전과정평가', aka: 'LCA · Life Cycle Assessment', group: 'policy',
     short: '원료를 캐는 순간부터 버리거나 되살리는 순간까지의 환경 영향을 한 줄로 세워 비교하는 방법.',
-    site: '같은 재활용이라도 어떤 공정으로, 어떤 전기로, 어디까지를 계산에 넣느냐에 따라 결론이 달라집니다(11 전과정평가).',
+    site: '같은 재활용이라도 어떤 공정으로, 어떤 전기로, 어디까지를 계산에 넣느냐에 따라 결론이 달라집니다(12 전과정평가).',
     tier: 'author', topics: ['lca'], home: 'lca', match: ['전과정평가', 'LCA'],
   },
   {
     id: 'tea', term: '기술경제성 분석', aka: 'TEA · Techno-Economic Analysis', group: 'policy',
     short: '공정의 비용과 수익을 함께 계산해, 어떤 조건에서 그 기술이 돈이 되는지 따지는 방법.',
-    site: '실험실의 “회수율 99%”가 공장의 이익으로 이어지는지는 운송비 · 인건비 · 금속 시세 · 원료 매입가에 달려 있습니다(12 기술경제성 분석).',
+    site: '실험실의 “회수율 99%”가 공장의 이익으로 이어지는지는 운송비 · 인건비 · 금속 시세 · 원료 매입가에 달려 있습니다(13 기술경제성 분석).',
     tier: 'author', topics: ['techno-economic'], home: 'techno-economic', match: ['기술경제성 분석', 'TEA'],
   },
   {
@@ -201,25 +201,25 @@ export const TERMS: Term[] = [
   {
     id: 'epr', term: '생산자책임재활용', aka: 'EPR · Extended Producer Responsibility', group: 'policy',
     short: '제품을 만든(수입한) 회사가 그 제품이 버려진 뒤의 수거 · 재활용까지 책임지게 하는 제도. 확대생산자책임이라고도 합니다.',
-    site: 'EU는 2025년 8월 18일부터 전기차 배터리 생산자가 폐배터리를 무상으로 회수하고, 나라 전역을 덮는 회수 체계를 갖추게 했습니다(16 사용후 배터리 제도).',
+    site: 'EU는 2025년 8월 18일부터 전기차 배터리 생산자가 폐배터리를 무상으로 회수하고, 나라 전역을 덮는 회수 체계를 갖추게 했습니다(15 사용후 배터리 제도).',
     tier: 'policy', policy: ['P4'], topics: ['battery-policy'], match: ['생산자책임재활용', '생산자 책임'],
   },
   {
     id: 'reverse-logistics', term: '역물류', aka: 'Reverse logistics', group: 'policy',
     short: '쓰고 난 제품을 소비자 쪽에서 거둬 수리 · 재사용 · 재활용 시설로 되돌려 보내는 물류. 보통의 물류와 방향이 반대입니다.',
-    site: '전기차 배터리 문헌 17편의 추정을 모으면, 운송비는 재활용 총비용의 평균 41%였습니다(15 수거 · 운송 · 보관).',
+    site: '전기차 배터리 문헌 17편의 추정을 모으면, 운송비는 재활용 총비용의 평균 41%였습니다(11 수거 · 운송 · 보관).',
     tier: 'academic', refs: [133], topics: ['collection-logistics'], home: 'collection-logistics', match: ['역물류'],
   },
   {
     id: 'urban-mine', term: '도시 광산', aka: 'Urban mining', group: 'policy',
     short: '버려진 제품 속 금속을 광산처럼 보고 되찾자는 생각. 폐배터리는 리튬 · 코발트 · 니켈의 도시 광산으로 불립니다.',
-    site: '다만 이 광산은 배터리가 은퇴해야 열리고, 그 크기는 생각보다 작을 수 있습니다(13 공급망 · 자원안보).',
+    site: '다만 이 광산은 배터리가 은퇴해야 열리고, 그 크기는 생각보다 작을 수 있습니다(14 공급망 · 자원안보).',
     tier: 'author', topics: ['supply-chain'], home: 'supply-chain', match: ['도시 광산'],
   },
   {
     id: 'dfd', term: '분해를 고려한 설계', aka: 'Design for disassembly', group: 'policy',
     short: '처음 만들 때부터 진단 · 해체 · 재활용이 쉽도록 배터리를 설계하는 것.',
-    site: '다른 주제들이 부딪힌 문제 — 진단이 어렵다, 해체가 비싸다, 성분을 모른다 — 는 상당 부분 배터리를 만들 때 정해집니다(14).',
+    site: '다른 주제들이 부딪힌 문제 — 진단이 어렵다, 해체가 비싸다, 성분을 모른다 — 는 상당 부분 배터리를 만들 때 정해집니다(16).',
     tier: 'author', topics: ['design-for-disassembly'], match: [],
   },
 ];

@@ -134,7 +134,7 @@ const remanufacturing: TopicContent = {
             ]} />
           </Figure>
           <p>잔존용량 80%에서 셀을 바꾸면 총비용이 약 6% 줄고 사이클이 1% 늘었습니다. 70%까지 쓰고 바꾸면 사이클은 3% 늘었지만, 정비 방문이 많아져 비용은 2% 더 들었습니다<Cite id={104} />.</p>
-          <p>연구진은 셀 교체가 현실이 되려면 두 가지 설계 조건, 곧 <b>셀 하나하나를 감시하는 <Term id="bms">BMS</Term></b>와 <b>고장 난 셀에 쉽게 손이 닿는 구조</b>가 필요하다고 정리했습니다<Cite id={104} />. 이 조건은 <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계</Link>와 이어집니다.</p>
+          <p>연구진은 셀 교체가 현실이 되려면 두 가지 설계 조건, 곧 <b>셀 하나하나를 감시하는 <Term id="bms">BMS</Term></b>와 <b>고장 난 셀에 쉽게 손이 닿는 구조</b>가 필요하다고 정리했습니다<Cite id={104} />. 이 조건은 <Link href="/topics/design-for-disassembly">16 분해를 고려한 설계</Link>와 이어집니다.</p>
         </>
       ),
     },

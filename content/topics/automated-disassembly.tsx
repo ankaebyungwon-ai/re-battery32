@@ -162,7 +162,7 @@ const automatedDisassembly: TopicContent = {
               { title: '배터리 상태 예측', sub: '→ 05 잔존수명 진단', href: '/topics/soh-diagnosis' },
               { title: '해체 의사결정', sub: '어디까지 · 어떤 순서로', tone: 'accent' },
               { title: '대상 인식', sub: '나사 · 커넥터 · 부품 찾기', tone: 'accent' },
-              { title: '설계 정보', sub: '→ 14 분해를 고려한 설계', href: '/topics/design-for-disassembly' },
+              { title: '설계 정보', sub: '→ 16 분해를 고려한 설계', href: '/topics/design-for-disassembly' },
             ]} />
           </Figure>
           <p>다만 지금 AI의 본질적 한계, 기계적 · 화학적 복잡성, 지속가능성 이득에 대한 의문 때문에 넓은 범위의 자율 해체까지는 과제가 남아 있습니다<Cite id={99} />. 결국 가장 확실한 해법은 처음부터 로봇이 열기 쉽게 만드는 것입니다(조사자 판단).</p>

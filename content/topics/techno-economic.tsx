@@ -1,5 +1,5 @@
 /*
- * 12 기술경제성 분석 — 2026-12-01 다시 조사해 작성
+ * 13 기술경제성 분석 — 2026-12-01 다시 조사해 작성
  *  - 숫자는 논문 초록에서 대조. 일부 문헌(5 · 7)은 제목 범위의 서술만 인용
  */
 import Link from 'next/link';
@@ -66,7 +66,7 @@ const technoEconomic: TopicContent = {
                   <tr><th scope="row">운송 · 위치</th><td>거리가 멀수록 손해. 국내 재활용 권장<Cite id={38} /></td></tr>
                   <tr><th scope="row">배터리 조성</th><td>코발트 수익이 큰 팩이 유리<Cite id={38} /></td></tr>
                   <tr><th scope="row">임금</th><td>재활용 장소의 임금이 손익을 좌우<Cite id={38} /></td></tr>
-                  <tr><th scope="row">팩 설계</th><td>해체가 쉬운 팩이 수익성이 높음<Cite id={38} /> — <Link href="/topics/design-for-disassembly">14 설계</Link></td></tr>
+                  <tr><th scope="row">팩 설계</th><td>해체가 쉬운 팩이 수익성이 높음<Cite id={38} /> — <Link href="/topics/design-for-disassembly">16 설계</Link></td></tr>
                   <tr><th scope="row">새 배터리 · 전기 가격</th><td>재사용의 경제성은 전기요금 · 배터리 가격 · 성능에 크게 좌우<Cite ids={[91, 86]} /></td></tr>
                 </tbody>
               </table>
@@ -129,7 +129,7 @@ const technoEconomic: TopicContent = {
             <Flow label="경로별 수익 결정 요인" items={[
               { title: '03 재활용', sub: '금속 시세 · 운송 · 조성', href: '/topics/recycling' },
               { title: '02 재사용', sub: '새 배터리 값 · 전기요금', href: '/topics/reuse' },
-              { title: '14 설계', sub: '해체 비용', href: '/topics/design-for-disassembly' },
+              { title: '16 설계', sub: '해체 비용', href: '/topics/design-for-disassembly' },
             ]} />
           </Figure>
           <p>2024년 리뷰는 재사용 배터리가 에너지 밀도가 낮고, 규제 · 유지보수 부담이 있으며, 세제 혜택이 새 <Term id="ess">ESS</Term>에만 돌아가고, 다시 꾸미는 비용이 커서 아직 새 배터리와 경쟁할 만하다고 입증되지 않았다고 정리했습니다<Cite id={86} />. 국내에서는 리튬값이 급등하자 새 재활용 공정들이 리튬을 니켈 · 코발트보다 먼저 회수하도록 바뀌었습니다. 시세가 공정 설계까지 바꾸는 셈입니다<Cite id={67} />.</p>

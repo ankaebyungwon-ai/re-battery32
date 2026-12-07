@@ -162,7 +162,7 @@ const reuse: TopicContent = {
             </div>
           </Figure>
           <p>2024년 리뷰는 아직 재사용 배터리가 새 배터리와 경쟁할 만하다고 입증되지 않았다고 정리합니다. 에너지 밀도가 낮고, 규제와 유지보수 부담이 있으며, 세제 혜택이 새 ESS에만 돌아가고, 다시 꾸미는 비용이 크다는 이유입니다<Cite id={86} />.</p>
-          <p>반대로 맞는 자리를 찾으면 결과가 달라집니다. 주택 저장장치로 쓴 최적화 연구는 23% 넘는 절감과 3–5년의 수명 연장을 보였습니다<Cite id={98} />. 리뷰들이 꼽는 해법은 효율적인 진단 기술, 종합적인 시험 표준, 재제조 · 재사용에 알맞은 배터리 설계입니다<Cite id={91} />. 이 세 가지는 각각 <Link href="/topics/soh-diagnosis">05 잔존수명 진단</Link>, <Link href="/topics/traceability">09 이력관리</Link>, <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계</Link>에서 이어 다룹니다.</p>
+          <p>반대로 맞는 자리를 찾으면 결과가 달라집니다. 주택 저장장치로 쓴 최적화 연구는 23% 넘는 절감과 3–5년의 수명 연장을 보였습니다<Cite id={98} />. 리뷰들이 꼽는 해법은 효율적인 진단 기술, 종합적인 시험 표준, 재제조 · 재사용에 알맞은 배터리 설계입니다<Cite id={91} />. 이 세 가지는 각각 <Link href="/topics/soh-diagnosis">05 잔존수명 진단</Link>, <Link href="/topics/traceability">09 이력관리</Link>, <Link href="/topics/design-for-disassembly">16 분해를 고려한 설계</Link>에서 이어 다룹니다.</p>
         </>
       ),
     },

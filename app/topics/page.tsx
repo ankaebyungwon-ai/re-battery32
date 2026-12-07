@@ -71,7 +71,7 @@ export default function Topics() {
       <section className="section" aria-labelledby="h-depth">
         <div className="wrap">
           <h2 id="h-depth">조사의 깊이</h2>
-          <p className="lead">원래 조사 보고서에서 주제마다 다룬 깊이입니다. 이 사이트에서는 16개 주제 모두 같은 틀로 문헌을 보강했고(15 · 16은 2026년 12월에 더한 주제), 괄호 안은 각 쪽에서 인용한 학술 문헌 수입니다.</p>
+          <p className="lead">원래 조사 보고서에서 주제마다 다룬 깊이입니다. 이 사이트에서는 16개 주제 모두 같은 틀로 문헌을 보강했고(11 · 15는 2026년 12월에 더한 주제), 괄호 안은 각 쪽에서 인용한 학술 문헌 수입니다.</p>
           <div className={`kicker ${s.tablewrap}`} role="region" aria-labelledby="h-depth" tabIndex={0}>
             <table className={s.depth}>
               <thead><tr><th scope="col">조사 깊이</th><th scope="col">주제</th></tr></thead>

@@ -110,6 +110,11 @@ for r in rows:
     if extra: r['tp'] = sorted(set(r['tp']) | set(extra))
 assert sum(1 for r in rows if (r.get('doi') or '').lower() in TOPIC_ADD) == len(TOPIC_ADD), 'TOPIC_ADD DOI 불일치'
 
+# 2026-12: 묶음 순서대로 주제 번호를 다시 매김 (data/topics.ts 와 같게). 입력 JSON 은 옛 번호 그대로 두고 여기서 바꾼다
+RENUMBER = {'15': '11', '11': '12', '12': '13', '13': '14', '16': '15', '14': '16'}
+for r in rows:
+    r['tp'] = sorted({RENUMBER.get(t, t) for t in r['tp']})
+
 set_aside = [r for r in rows if r['o'] in UNREACHABLE]
 rows = [r for r in rows if r['o'] not in UNREACHABLE]
 
@@ -121,6 +126,7 @@ for i, r in enumerate(rows, 1):
 new12 = []
 for r in add12:
     r = dict(r); r['o'] = None; r['_fix'] = {}; r['added'] = '2026-12'
+    r['tp'] = sorted({RENUMBER.get(t, t) for t in r['tp']})
     new12.append(r)
 new12.sort(key=lambda r: (CAT_ORDER.index(r['c']), -r['y'], r['t'].lower()))
 for r in new12:
@@ -252,12 +258,13 @@ md += ['', '## 새로 추가한 문헌', '', '| 새 번호 | 분류 | 연도 | �
 for r in rows:
     if r['added'] == '2026-11':
         md.append(f"| {r['id']} | {CAT_KO[r['c']]} | {r['y']} | {r['t']} | {', '.join(r['tp'])} | [{r['doi']}](https://doi.org/{r['doi']}) |")
-md += ['', '## 2026-12 추가 (15 수거 · 운송 · 보관 · 16 사용후 배터리 제도)', '',
+md += ['', '## 2026-12 추가 (11 수거 · 운송 · 보관 · 15 사용후 배터리 제도)', '',
   '- 실행일: 2026-12-07',
   f'- 새 문헌 **{len(add12)}편** — 기존 번호를 바꾸지 않으려고 125번부터 맨 끝에 이어 붙임',
   '- 확인: 해외 9편은 Crossref works API로 제목 · 학술지 · 권 · 쪽 · 저자 대조, PMID 3개는 PubMed 초록 페이지에서 DOI 짝 확인',
   '- 국내 3편은 KCI 논문 페이지의 서지(저자 · 학술지 · 권호 · 쪽 · DOI)와 대조하고, DOI는 doi.org 핸들 API로 해석 확인(`responseCode: 1`)',
-  '- 기존 문헌 7편은 새 주제에서도 인용해 \'인용한 주제\'에 15 또는 16을 더함 (DOI 기준, 스크립트의 TOPIC_ADD)', '',
+  '- 기존 문헌 7편은 새 주제에서도 인용해 \'인용한 주제\'에 새 주제 번호를 더함 (DOI 기준, 스크립트의 TOPIC_ADD)',
+  '- 주제 번호를 묶음 순서대로 다시 매김: 11 전과정평가 → 12, 12 기술경제성 → 13, 13 공급망 → 14, 14 설계 → 16, 새 주제는 11 · 15 (입력 JSON 은 옛 번호, 스크립트의 RENUMBER 가 바꿈)', '',
   '| 새 번호 | 분류 | 연도 | 제목 | 주제 | 식별자 |', '| --- | --- | --- | --- | --- | --- |']
 for r in rows:
     if r['added'] == '2026-12':

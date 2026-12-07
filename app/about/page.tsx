@@ -35,7 +35,7 @@ export default function About() {
       <div className="pagehead"><div className="wrap">
         <Breadcrumb items={[{ label: '사이트 소개' }]} />
         <h1>왜 16개의 주제인가</h1>
-        <p className="lead">폐배터리 활용방안은 리사이클링 공정 하나로 끝나지 않습니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 판단하는지, 처음부터 어떻게 만들지 — 네 가지 질문으로 나눠 열네 개의 주제를 골랐고, 2026년 12월에 배터리를 모아 옮기는 일(15)과 그 규칙(16)을 더했습니다.</p>
+        <p className="lead">폐배터리 활용방안은 리사이클링 공정 하나로 끝나지 않습니다. 무엇을 할지, 무엇이 있어야 하는지, 좋은지 어떻게 판단하는지, 처음부터 어떻게 만들지 — 네 가지 질문으로 나눠 열네 개의 주제를 골랐고, 2026년 12월에 배터리를 모아 옮기는 일(11)과 그 규칙(15)을 더했습니다.</p>
         <nav className={s.toc} aria-label="이 페이지 차례">
           <ol>
             <li><a href="#summary">숫자로 본 이 사이트</a></li>

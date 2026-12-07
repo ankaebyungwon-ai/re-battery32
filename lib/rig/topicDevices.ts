@@ -6,11 +6,11 @@
  *   robotCell      07 자동화 해체    안전 울타리 · 팩 고정 작업대 · 6축 로봇 팔(너트러너) · 볼트 통
  *   upcycleLab     04 업사이클링     관상로(석영관 · 가열부) · 가스 실린더 · 도가니 · 새 소재 접시
  *   certLab        10 재생원료 인증  분석기(ICP) · 자동 시료 교환기 · 저울 · 시료병 · 도장 찍힌 증명서
- *   lcaSite        11 전과정평가     광산(계단식 채굴장 · 덤프트럭 · 분쇄동 굴뚝) ↔ 재활용 공장(지붕 태양광) · 송전탑
- *   scaleUp        12 기술경제성     실험실 유리기구 → 파일럿 반응조 → 공장 반응조 · 블랙매스 톤백 · 가격 전광판
- *   supplyYard     13 공급망         컨테이너 더미 · 지게차(톤백) · 폐팩 더미(도시 광산) · 랙 창고
+ *   lcaSite        12 전과정평가     광산(계단식 채굴장 · 덤프트럭 · 분쇄동 굴뚝) ↔ 재활용 공장(지붕 태양광) · 송전탑
+ *   scaleUp        13 기술경제성     실험실 유리기구 → 파일럿 반응조 → 공장 반응조 · 블랙매스 톤백 · 가격 전광판
+ *   supplyYard     14 공급망         컨테이너 더미 · 지게차(톤백) · 폐팩 더미(도시 광산) · 랙 창고
  *   passportHub    09 이력관리       QR 라벨 붙은 팩 · 스캐너 · 서버 랙 · 데이터 선
- *   collectionDock 15 수거 · 운송     상하차장에 댄 화물차(위험물 9급 표지) · 핸드 파렛트 트럭 · 밀폐 운송함 · 칸막이 보관함 · 열화상 카메라 · 손상 배터리 격리함
+ *   collectionDock 11 수거 · 운송     상하차장에 댄 화물차(위험물 9급 표지) · 핸드 파렛트 트럭 · 밀폐 운송함 · 칸막이 보관함 · 열화상 카메라 · 손상 배터리 격리함
  *   policyGate     16 제도          기둥과 박공의 관청 · 깃대 · 법령 게시판 · 검사 관문(빛 막대) · 초소와 차단기 · 수레에 실린 팩
  * 화면에서 앞에 있는 것을 나중에 그린다(x + y 가 클수록, z 가 높을수록 앞).
  */
@@ -175,7 +175,7 @@ export function certLab(k: Kit): Device {
   return { body: o, labels: [] };
 }
 
-/* ════════ 11 전과정평가 ════════ */
+/* ════════ 12 전과정평가 ════════ */
 export function lcaSite(k: Kit): Device {
   let o = k.ground(-290, -120, 330, 220);
   // 광산(왼쪽): 땅을 파 내려간 계단식 노천 채굴장 — 가장 깊은 바닥부터 그리고, 위 계단 테두리가 앞을 덮는다
@@ -220,7 +220,7 @@ function mound(k: Kit, x: number, y: number, z: number, r: number, h: number, fi
   return `<path d="M${f(cx - a)} ${f(cy)} Q${f(cx)} ${f(cy - h * 2.2)} ${f(cx + a)} ${f(cy)} A${f(a)} ${f(b)} 0 0 1 ${f(cx - a)} ${f(cy)} Z" fill="${fill}"/>`;
 }
 
-/* ════════ 12 기술경제성 분석 ════════ */
+/* ════════ 13 기술경제성 분석 ════════ */
 export function scaleUp(k: Kit): Device {
   let o = k.ground(-120, -90, 380, 220);
   // 가격 전광판 (뒤): 기둥 + 화면(손익 곡선)
@@ -244,7 +244,7 @@ export function scaleUp(k: Kit): Device {
   return { body: o, labels: [] };
 }
 
-/* ════════ 13 공급망 · 자원안보 ════════ */
+/* ════════ 14 공급망 · 자원안보 ════════ */
 export function supplyYard(k: Kit): Device {
   let o = k.ground(-120, -110, 400, 230);
   o += pad(k, -100, -90, 380, 210, '#d8dce2');
@@ -312,7 +312,7 @@ export function passportHub(k: Kit): Device {
   return { body: o, labels: [] };
 }
 
-/* ════════ 15 수거 · 운송 · 보관 ════════ */
+/* ════════ 11 수거 · 운송 · 보관 ════════ */
 /* 세로 면(y = 일정) 위의 마름모 위험물 표지 — 9급(그 밖의 위험물): 위쪽 절반에 검은 세로줄 */
 function class9(k: Kit, cx: number, y: number, cz: number, r: number) {
   let o = k.poly([[cx, y, cz + r], [cx + r, y, cz], [cx, y, cz - r], [cx - r, y, cz]], '#ffffff', 'stroke="#1d2128" stroke-width=".9"');
@@ -380,7 +380,7 @@ export function collectionDock(k: Kit): Device {
   return { body: o, labels: [] };
 }
 
-/* ════════ 16 사용후 배터리 제도 ════════ */
+/* ════════ 15 사용후 배터리 제도 ════════ */
 export function policyGate(k: Kit): Device {
   let o = k.ground(-170, -140, 360, 200);
   // 관청 (뒤 왼쪽): 기단 3단 · 건물 몸통 · 기둥 6개 · 처마 · 박공 지붕

@@ -131,7 +131,7 @@ const traceability: TopicContent = {
               { title: '해법', sub: '재활용 설계 + 시장 안정 + 조화된 디지털 여권', tone: 'accent' },
             ]} />
           </Figure>
-          <p>논문은 진정한 순환을 위해 재활용을 고려한 설계, 시장 안정 장치, 그리고 <b>지역 간에 조화된 디지털 제품 여권</b>이 함께 맞물려야 한다고 결론 내렸습니다<Cite id={110} />. 이력 데이터를 설계 단계로 되먹이는 이야기는 <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계</Link>에서 이어집니다.</p>
+          <p>논문은 진정한 순환을 위해 재활용을 고려한 설계, 시장 안정 장치, 그리고 <b>지역 간에 조화된 디지털 제품 여권</b>이 함께 맞물려야 한다고 결론 내렸습니다<Cite id={110} />. 이력 데이터를 설계 단계로 되먹이는 이야기는 <Link href="/topics/design-for-disassembly">16 분해를 고려한 설계</Link>에서 이어집니다.</p>
         </>
       ),
     },
